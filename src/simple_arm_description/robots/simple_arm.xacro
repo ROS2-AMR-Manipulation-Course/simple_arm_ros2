@@ -3,12 +3,53 @@
   <!-- Generic macros (rb3_description style). All numbers come from simple_arm/joint.yaml
        and simple_arm/link.yaml. -->
 
-  <material name="yellow"><color rgba="1.0 0.80 0.0 1.0"/></material>
-  <material name="black"><color rgba="0.1 0.1 0.1 1.0"/></material>
-  <material name="white"><color rgba="0.95 0.95 0.95 1.0"/></material>
-  <material name="red"><color rgba="0.9 0.05 0.05 1.0"/></material>
+  <!-- Company colors (rgba), written inline in every <visual>. RViz paints one whole link with ONE
+       material, so link.yaml gives each link a main color and extra colors become child links. -->
+  <xacro:property name="rgba_of" value="${dict(yellow='1.0 0.80 0.0 1.0', black='0.1 0.1 0.1 1.0', white='0.95 0.95 0.95 1.0', red='0.9 0.05 0.05 1.0')}" />
 
-  <!-- Cylinder link along +z whose length is the z of its child joint. -->
+  <!-- One cosmetic visual part. See link.yaml for the field meaning. -->
+  <xacro:macro name="visual_part" params="q L color">
+    <xacro:property name="rpy" value="${q.get('rpy', [0, 0, 0])}" />
+    <xacro:property name="xy" value="${q.get('xy', [0, 0])}" />
+    <xacro:property name="zc" value="${q.get('at', 0.0) * L + q.get('dz', 0.0)}" />
+    <xacro:property name="plen" value="${q['length_frac'] * L if 'length_frac' in q else q.get('length', 0.0)}" />
+    <xacro:if value="${q['color'] == color}">
+    <visual>
+      <origin xyz="${xy[0]} ${xy[1]} ${zc}" rpy="${rpy[0]} ${rpy[1]} ${rpy[2]}" />
+      <geometry>
+        <xacro:if value="${q['shape'] == 'cylinder'}"><cylinder radius="${q['radius']}" length="${plen}" /></xacro:if>
+        <xacro:if value="${q['shape'] == 'box'}"><box size="${q['sx']} ${q['sy']} ${plen}" /></xacro:if>
+        <xacro:if value="${q['shape'] == 'sphere'}"><sphere radius="${q['radius']}" /></xacro:if>
+      </geometry>
+      <material name="${q['color']}"><color rgba="${rgba_of[q['color']]}" /></material>
+    </visual>
+    </xacro:if>
+  </xacro:macro>
+
+  <!-- xacro has no loops: walk the parts list by recursion. -->
+  <xacro:macro name="visual_parts" params="parts L color i:=0">
+    <xacro:if value="${len(parts) > i}">
+      <xacro:visual_part q="${parts[i]}" L="${L}" color="${color}" />
+      <xacro:visual_parts parts="${parts}" L="${L}" color="${color}" i="${i + 1}" />
+    </xacro:if>
+  </xacro:macro>
+
+  <!-- Cosmetic child link holding the parts of one extra color (no mass, no collision). -->
+  <xacro:macro name="color_links" params="parent parts L colors i:=0">
+    <xacro:if value="${len(colors) > i}">
+      <link name="${parent}_${colors[i]}">
+        <xacro:visual_parts parts="${parts}" L="${L}" color="${colors[i]}" />
+      </link>
+      <joint name="${parent}_${colors[i]}_joint" type="fixed">
+        <origin xyz="0 0 0" rpy="0 0 0" />
+        <parent link="${parent}" />
+        <child link="${parent}_${colors[i]}" />
+      </joint>
+      <xacro:color_links parent="${parent}" parts="${parts}" L="${L}" colors="${colors}" i="${i + 1}" />
+    </xacro:if>
+  </xacro:macro>
+
+  <!-- Link: cosmetic parts from link.yaml; simple cylinder (radius, L = child joint z) for collision and inertia. -->
   <xacro:macro name="link" params="name model_id:=^ has_inertial:=true">
     <xacro:property name="links_props" value="${xacro.load_yaml('$(find simple_arm_description)/robots/' + model_id + '/link.yaml')}" />
     <xacro:property name="joints_props" value="${xacro.load_yaml('$(find simple_arm_description)/robots/' + model_id + '/joint.yaml')}" />
@@ -21,11 +62,7 @@
     <xacro:property name="izz" value="${m * r * r / 2.0}" />
 
     <link name="${name}">
-      <visual>
-        <origin xyz="0 0 ${l / 2.0}" rpy="0 0 0" />
-        <geometry><cylinder radius="${r}" length="${l}" /></geometry>
-        <material name="${p['color']}" />
-      </visual>
+      <xacro:visual_parts parts="${p['parts']}" L="${l}" color="${p['color']}" />
       <collision>
         <origin xyz="0 0 ${l / 2.0}" rpy="0 0 0" />
         <geometry><cylinder radius="${r}" length="${l}" /></geometry>
@@ -38,6 +75,7 @@
         </inertial>
       </xacro:if>
     </link>
+    <xacro:color_links parent="${name}" parts="${p['parts']}" L="${l}" colors="${p['extra_colors']}" />
   </xacro:macro>
 
   <xacro:macro name="joint" params="name model_id:=^">
@@ -76,8 +114,8 @@
     <!-- Tool point: red marker, no mass, no collision -->
     <link name="tool_tcp">
       <visual>
-        <geometry><sphere radius="0.012" /></geometry>
-        <material name="red" />
+        <geometry><sphere radius="0.010" /></geometry>
+        <material name="red"><color rgba="${rgba_of['red']}" /></material>
       </visual>
     </link>
 

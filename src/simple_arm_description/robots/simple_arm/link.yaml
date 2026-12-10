@@ -1,40 +1,91 @@
 # Source of truth for link look and mass (Lesson 1; inertia/collision refined in Lesson 3).
-# Each link is a cylinder along +z. Its LENGTH is not stored here: it is the z of the
-# child joint named in length_joint (joint.yaml), so a length lives in exactly one place.
+# Link length L = z of the child joint named in length_joint (joint.yaml): never repeated here.
+# radius = radius of the simple collision/inertia cylinder (approximation, refined in Lesson 3).
 # mass values are TEACHING PLACEHOLDERS, not hardware data.
-# Company colors: yellow, black, white (tool point marker: red, defined in the xacro).
+# visual parts (cosmetic only, drawn in the link frame, +z along the link):
+#   shape: cylinder | box | sphere ; color: yellow | black | white | red
+#   at: position along the link as a fraction of L (0 = this joint, 1 = next joint), dz: extra offset in m
+#   xy: sideways offset in m ; rpy: part rotation (rpy: [1.5708,0,0] puts a cylinder axis along y)
+#   length_frac: part length as a fraction of L, or length: in m ; radius (cylinder, sphere) ; sx, sy (box, m)
+# RViz paints a whole link with ONE material, so each link has a main `color` and every other color
+# in `extra_colors` becomes a cosmetic child link <link>_<color> (fixed joint, no mass, no collision).
+# Design follows robot_arm_labeled_final.png: black joint drums with yellow caps, yellow arm, white flange.
+
 base_link:
-  radius: 0.06
+  radius: 0.10
+  color: black
+  extra_colors: [yellow]
   length_joint: joint_1
-  color: black
   mass: 2.0        # PLACEHOLDER (unused: base_link is the root, no inertial)
-link_1:
-  radius: 0.045
+  parts:
+    - {shape: cylinder, color: black,  radius: 0.095, length: 0.050, at: 0.0, dz: 0.025}   # black base disc
+    - {shape: cylinder, color: yellow, radius: 0.110, length: 0.015, at: 0.0, dz: 0.0575}  # yellow base plate
+    - {shape: cylinder, color: yellow, radius: 0.060, length: 0.030, at: 0.0, dz: 0.0850}  # yellow pedestal
+
+link_1:  # turret
+  radius: 0.05
+  color: yellow
+  extra_colors: [black]
   length_joint: joint_2
-  color: yellow
   mass: 1.0        # PLACEHOLDER
-link_2:
-  radius: 0.035
+  parts:
+    - {shape: cylinder, color: yellow, radius: 0.050, length_frac: 1.0, at: 0.5}
+    - {shape: cylinder, color: black,  radius: 0.055, length: 0.012, at: 0.0, dz: 0.006}   # joint_1 bearing ring
+
+link_2:  # upper arm, starts with the joint_2 drum
+  radius: 0.05
+  color: yellow
+  extra_colors: [black]
   length_joint: joint_3
-  color: yellow
   mass: 1.0        # PLACEHOLDER
-link_3:
-  radius: 0.030
-  length_joint: joint_4
-  color: white
-  mass: 0.8        # PLACEHOLDER
-link_4:
-  radius: 0.025
-  length_joint: joint_5
-  color: black
-  mass: 0.3        # PLACEHOLDER
-link_5:
-  radius: 0.025
-  length_joint: joint_6
+  parts:
+    - {shape: cylinder, color: black,  radius: 0.058, length: 0.090, at: 0.0, rpy: [1.5708, 0, 0]}  # joint_2 drum
+    - {shape: cylinder, color: yellow, radius: 0.042, length: 0.098, at: 0.0, rpy: [1.5708, 0, 0]}  # joint_2 cap
+    - {shape: box,      color: yellow, sx: 0.070, sy: 0.060, length_frac: 0.90, at: 0.5}           # arm bar
+    - {shape: box,      color: black,  sx: 0.078, sy: 0.068, length_frac: 0.06, at: 0.35}          # black band
+
+link_3:  # forearm, starts with the joint_3 drum
+  radius: 0.04
   color: yellow
+  extra_colors: [black]
+  length_joint: joint_4
+  mass: 0.8        # PLACEHOLDER
+  parts:
+    - {shape: cylinder, color: black,  radius: 0.052, length: 0.090, at: 0.0, rpy: [1.5708, 0, 0]}  # joint_3 drum
+    - {shape: cylinder, color: yellow, radius: 0.038, length: 0.098, at: 0.0, rpy: [1.5708, 0, 0]}  # joint_3 cap
+    - {shape: cylinder, color: yellow, radius: 0.034, length_frac: 0.85, at: 0.5}                   # forearm tube
+    - {shape: cylinder, color: black,  radius: 0.038, length_frac: 0.05, at: 0.30}                  # black collar
+
+link_4:  # wrist roll housing
+  radius: 0.035
+  color: black
+  extra_colors: []
+  length_joint: joint_5
   mass: 0.3        # PLACEHOLDER
-link_6:
-  radius: 0.020
-  length_joint: tool_tcp_joint
+  parts:
+    - {shape: cylinder, color: black,  radius: 0.034, length_frac: 1.0, at: 0.5}
+
+link_5:  # wrist pitch body, starts with the joint_5 drum
+  radius: 0.04
+  color: yellow
+  extra_colors: [black]
+  length_joint: joint_6
+  mass: 0.3        # PLACEHOLDER
+  parts:
+    - {shape: cylinder, color: black,  radius: 0.040, length: 0.070, at: 0.0, rpy: [1.5708, 0, 0]}  # joint_5 drum
+    - {shape: cylinder, color: yellow, radius: 0.030, length: 0.078, at: 0.0, rpy: [1.5708, 0, 0]}  # joint_5 cap
+    - {shape: cylinder, color: yellow, radius: 0.028, length_frac: 1.0, at: 0.5}
+
+link_6:  # flange + simple fixed gripper (cosmetic: fingers do not move, no joints)
+  radius: 0.04
   color: white
+  extra_colors: [black, yellow]
+  length_joint: tool_tcp_joint
   mass: 0.2        # PLACEHOLDER
+  parts:
+    - {shape: cylinder, color: white,  radius: 0.036, length: 0.015, at: 0.0, dz: 0.0075}   # flange ring
+    - {shape: box,      color: black,  sx: 0.040, sy: 0.070, length: 0.030, at: 0.0, dz: 0.030}    # gripper body
+    - {shape: box,      color: black,  sx: 0.014, sy: 0.012, length: 0.050, at: 0.0, dz: 0.070, xy: [0,  0.026]}  # finger
+    - {shape: box,      color: black,  sx: 0.014, sy: 0.012, length: 0.050, at: 0.0, dz: 0.070, xy: [0, -0.026]}  # finger
+    - {shape: box,      color: yellow, sx: 0.016, sy: 0.014, length: 0.015, at: 0.0, dz: 0.0925, xy: [0,  0.026]} # finger tip
+    - {shape: box,      color: yellow, sx: 0.016, sy: 0.014, length: 0.015, at: 0.0, dz: 0.0925, xy: [0, -0.026]} # finger tip

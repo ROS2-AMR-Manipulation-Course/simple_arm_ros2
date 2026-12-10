@@ -3,7 +3,8 @@
 Xacro model of the simple 6-DOF teaching arm (Lessons 1-3). Template: `rb3_description` (joint.yaml + link.yaml + generic macros).
 
 - `robots/simple_arm/joint.yaml`: joint frames, axes, limits. Link lengths live here only.
-- `robots/simple_arm/link.yaml`: radius, color, mass per link. Link length is read from the child joint.
+- `robots/simple_arm/link.yaml`: per link: collision radius, mass, main `color`, `extra_colors` and a list of cosmetic visual `parts` (drums, caps, bands, flange, fixed gripper). Link length is read from the child joint; part sizes use fractions of it.
+- Look follows `robot_arm_labeled_final.png`. RViz paints a whole link with one material, so each extra color is a cosmetic child link `<link>_<color>` (fixed joint, no mass, no collision). Ignore these frames in FK work.
 - `robots/simple_arm.xacro`: generic `link` / `joint` macros. `robots/simple_arm.urdf.xacro`: top-level model.
 - Masses, efforts and velocities are PLACEHOLDERS, not hardware data.
 
@@ -18,4 +19,5 @@ ros2 run tf2_ros tf2_echo base_link tool_tcp                  # zero pose: Trans
 
 ## Status
 - TESTED (local PC, Ubuntu 24.04 / Jazzy): colcon build, xacro, check_urdf, launch without warnings, tf2_echo z = 0.900.
-- UNVERIFIED: visual look in RViz and joint sliders (RViz started, not inspected); joint limits not exercised.
+- TESTED: redesign rendered in RViz (screenshot of a bent pose): colors and shapes match the picture.
+- UNVERIFIED: joint sliders; joint limits not exercised; Gazebo look; gripper fingers are cosmetic only (do not move).
