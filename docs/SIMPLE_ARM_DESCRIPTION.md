@@ -1,7 +1,7 @@
 # simple_arm_description  (Lessons 1-3)
 
 **Role:** the robot model. Xacro macros that read `joint.yaml` and `link.yaml`, a display launch and an RViz config. Everything else (control, MoveIt, Gazebo) builds on the link and joint names defined here.
-**Type:** ament_cmake. **Template:** `rb3_description` (joint.yaml + link.yaml + generic macros). **Status:** Lesson 1 TESTED on the local PC (build, xacro, check_urdf, launch, tf2_echo, RViz render). Lessons 2-3 not started.
+**Type:** ament_cmake. **Template:** `rb3_description` (joint.yaml + link.yaml + generic macros). **Status:** Lesson 1 TESTED on the local PC (build, xacro, check_urdf, launch, tf2_echo, RViz render). Lesson 2 TESTED (FK check). Lesson 3 not started.
 
 ## Files
 ```text
@@ -55,6 +55,12 @@ xacro $(ros2 pkg prefix simple_arm_description)/share/simple_arm_description/rob
 check_urdf /tmp/simple_arm.urdf                      # Successfully Parsed XML
 ros2 launch simple_arm_description display.launch.py # RViz + sliders
 ros2 run tf2_ros tf2_echo base_link tool_tcp         # zero pose: Translation [0.000, 0.000, 0.820]
+```
+
+## Lesson 2: FK
+`scripts/fk_check.py` + `launch/fk_check.launch.py`: publishes 5 joint poses, reads `base_link -> tool_tcp` from TF and compares with a closed-form formula (lengths read from `joint.yaml`). PASS = every pose within 1 mm. TESTED on the local PC: 5/5 poses, 0.000 mm. Worksheet: [FK_WORKSHEET.md](FK_WORKSHEET.md).
+```bash
+ros2 launch simple_arm_description fk_check.launch.py
 ```
 
 ## Known limits

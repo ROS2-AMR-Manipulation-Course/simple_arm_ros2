@@ -1,6 +1,8 @@
 Panels:
   - Class: rviz_common/Displays
     Name: Displays
+  - Class: rviz_common/Views
+    Name: Views
 Visualization Manager:
   Class: ""
   Global Options:
@@ -21,6 +23,8 @@ Visualization Manager:
       Enabled: true
       Show Names: true
       Marker Scale: 0.15
+  Tools:
+    - Class: rviz_default_plugins/MoveCamera
   Views:
     Current:
       Class: rviz_default_plugins/Orbit
@@ -31,3 +35,4 @@ Visualization Manager:
         Z: 0.4
       Pitch: 0.4
       Yaw: 0.8
+

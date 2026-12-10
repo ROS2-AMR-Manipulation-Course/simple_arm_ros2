@@ -8,6 +8,12 @@ Xacro model of the simple 6-DOF teaching arm (Lessons 1-3). Template: `rb3_descr
 - `robots/simple_arm.xacro`: generic `link` / `joint` macros. `robots/simple_arm.urdf.xacro`: top-level model.
 - Masses, efforts and velocities are PLACEHOLDERS, not hardware data.
 
+## Lesson 2: FK check
+```bash
+ros2 launch simple_arm_description fk_check.launch.py   # 5 poses, hand formula vs TF, PASS within 1 mm
+```
+Worksheet: `docs/FK_WORKSHEET.md`. Script: `scripts/fk_check.py`.
+
 ## Check (Lesson 1)
 ```bash
 source /opt/ros/jazzy/setup.bash && source ~/work_ros2/simple_arm_ws/install/setup.bash
@@ -19,5 +25,6 @@ ros2 run tf2_ros tf2_echo base_link tool_tcp                  # zero pose: Trans
 
 ## Status
 - TESTED (local PC, Ubuntu 24.04 / Jazzy): colcon build, xacro, check_urdf, launch without warnings, tf2_echo z = 0.820 (tool_tcp offset 0.02 m).
+- TESTED (Lesson 2, local PC): `fk_check.launch.py` -> 5 poses, error 0.000 mm, PASS.
 - TESTED: redesign rendered in RViz (screenshot of a bent pose): colors and shapes match the picture.
 - UNVERIFIED: joint sliders; joint limits not exercised; Gazebo look; no gripper (Lesson 13 optional).

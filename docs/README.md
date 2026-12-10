@@ -4,7 +4,7 @@ One page per package, in build order. Rule: build and verify one package before 
 
 | Step | Package | Page | Lessons | Status |
 |---|---|---|---|---|
-| 1 | `simple_arm_description` | [SIMPLE_ARM_DESCRIPTION.md](SIMPLE_ARM_DESCRIPTION.md) | 1-3 | exists, Lesson 1 TESTED |
+| 1 | `simple_arm_description` | [SIMPLE_ARM_DESCRIPTION.md](SIMPLE_ARM_DESCRIPTION.md) | 1-3 | exists, Lessons 1-2 TESTED |
 | 2 | `simple_arm_control` | [SIMPLE_ARM_CONTROL.md](SIMPLE_ARM_CONTROL.md) | 4 | PLANNED |
 | 3 | `simple_arm_moveit_config` | [SIMPLE_ARM_MOVEIT_CONFIG.md](SIMPLE_ARM_MOVEIT_CONFIG.md) | 5-10 | PLANNED |
 | 4 | `simple_arm_sim` | [SIMPLE_ARM_SIM.md](SIMPLE_ARM_SIM.md) | 11 | PLANNED |
@@ -21,6 +21,8 @@ Plant: mock_components (fake)  ->  Gazebo Harmonic (optional)  simple_arm_contro
 TF: base_link -> link_1 ... link_6 -> tool_tcp                 simple_arm_description
 ```
 Rule: controller names and the `FollowJointTrajectory` action stay identical in fake and sim, so MoveIt never changes.
+
+Worksheets: [FK_WORKSHEET.md](FK_WORKSHEET.md) (Lesson 2).
 
 ## Conventions
 - ROS 2 Jazzy, Gazebo Harmonic, Ubuntu 24.04. Simulation only.

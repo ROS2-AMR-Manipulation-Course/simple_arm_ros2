@@ -8,4 +8,8 @@ install(DIRECTORY robots launch rviz
   DESTINATION share/${PROJECT_NAME}
 )
 
+install(PROGRAMS scripts/fk_check.py
+  DESTINATION lib/${PROJECT_NAME}
+)
+
 ament_package()
