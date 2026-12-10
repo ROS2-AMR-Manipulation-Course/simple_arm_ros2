@@ -25,7 +25,7 @@ simple_arm_moveit_config/
   config/ompl_planning.yaml, pilz_industrial_motion_planner_planning.yaml   copied from the irb1200 reference
   launch/move_group.launch.py                 move_group (+ RViz); URDF expanded with mode:=fake
   launch/demo.launch.py                       simple_arm_control/fake.launch.py + move_group (+ RViz)
-  rviz/moveit.rviz                            MotionPlanning panel, fixed frame world
+  rviz/moveit.rviz                            standard MoveIt layout (Panda template): Displays, Trajectory, PlanningScene, MotionPlanning; group arm, fixed frame world, scaling 0.2
   scripts/generate_collision_matrix.py        bootstrap + sampling of the collision matrix
   scripts/check_moveit.py                     Lesson 5 check
 ```
@@ -69,7 +69,7 @@ TESTED output: `compute_fk` tool_tcp @ ready = (0.4019, 0.0000, 0.6403); OMPL pl
 - `Link ... has visual geometry but no collision geometry` for the colour-only child links and `tool_tcp`: they are cosmetic; the real links have collision shapes.
 - `No 3D sensor plugin(s) defined for octomap updates`: no depth camera yet (Lesson 11-12).
 - `Cannot infer URDF/SRDF from ...` (Python launch helper) and `Action server: /recognize_objects not available` (RViz panel): harmless.
-- The RViz panel shows its own scaling default 0.10; `move_group`'s default is 0.2 (YAML). The panel sends its own value.
+- RViz warns about a plugin namespace collision (`InteractiveMarkerDisplay`): known MoveIt/RViz noise.
 
 ## Pitfalls
 - `--symlink-install` does not link files added after the last build: rebuild after adding an SRDF or YAML.
@@ -79,7 +79,8 @@ TESTED output: `compute_fk` tool_tcp @ ready = (0.4019, 0.0000, 0.6403); OMPL pl
 - Stop launches by PID (Ctrl+C), not `pkill -f`.
 
 ## Known gaps / UNVERIFIED
-- Clicking Plan & Execute in the RViz panel was not done by me (no GUI automation). The panel opens with group `arm`; the same action is tested by `check_moveit.py`.
+- Clicking Plan & Execute in the RViz panel was not done by me (no GUI automation). TESTED: the panel opens with group `arm`, scaling 0.20 and the standard layout (screenshot of the RViz window); the same action is tested by `check_moveit.py`.
+- `rviz_visual_tools` is not installed, so its panel and marker display are left out of the standard layout.
 - Acceleration limits and Pilz Cartesian limits are PLACEHOLDERS.
 - The collision matrix is sampled (3000 states): rare poses could be missed. Collision shapes are one cylinder per link.
 
