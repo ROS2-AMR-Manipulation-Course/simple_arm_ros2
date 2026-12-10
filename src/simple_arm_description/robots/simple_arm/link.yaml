@@ -53,7 +53,7 @@ link_3:  # forearm, starts with the joint_3 drum
   parts:
     - {shape: cylinder, color: black,  radius: 0.052, length: 0.090, at: 0.0, rpy: [1.5708, 0, 0]}  # joint_3 drum
     - {shape: cylinder, color: yellow, radius: 0.038, length: 0.098, at: 0.0, rpy: [1.5708, 0, 0]}  # joint_3 cap
-    - {shape: cylinder, color: yellow, radius: 0.034, length_frac: 0.85, at: 0.5}                   # forearm tube
+    - {shape: cylinder, color: yellow, radius: 0.034, length_frac: 1.0,  at: 0.5}                   # forearm tube, full length up to joint_4
     - {shape: cylinder, color: black,  radius: 0.038, length_frac: 0.05, at: 0.30}                  # black collar
 
 link_4:  # wrist roll housing
@@ -76,7 +76,7 @@ link_5:  # wrist pitch body, starts with the joint_5 drum
     - {shape: cylinder, color: yellow, radius: 0.030, length: 0.078, at: 0.0, rpy: [1.5708, 0, 0]}  # joint_5 cap
     - {shape: cylinder, color: yellow, radius: 0.028, length_frac: 1.0, at: 0.5}
 
-link_6:  # flange + thin tool pointer up to tool_tcp (no gripper; added in Lesson 13 if wanted)
+link_6:  # flange ring only (no gripper; added in Lesson 13 if wanted)
   radius: 0.04
   color: white
   extra_colors: []
@@ -84,4 +84,3 @@ link_6:  # flange + thin tool pointer up to tool_tcp (no gripper; added in Lesso
   mass: 0.2        # PLACEHOLDER
   parts:
     - {shape: cylinder, color: white,  radius: 0.036, length: 0.015, at: 0.0, dz: 0.0075}   # flange ring
-    - {shape: cylinder, color: white,  radius: 0.010, length_frac: 0.85, at: 0.575}         # tool pointer rod
