@@ -76,16 +76,12 @@ link_5:  # wrist pitch body, starts with the joint_5 drum
     - {shape: cylinder, color: yellow, radius: 0.030, length: 0.078, at: 0.0, rpy: [1.5708, 0, 0]}  # joint_5 cap
     - {shape: cylinder, color: yellow, radius: 0.028, length_frac: 1.0, at: 0.5}
 
-link_6:  # flange + simple fixed gripper (cosmetic: fingers do not move, no joints)
+link_6:  # flange + thin tool pointer up to tool_tcp (no gripper; added in Lesson 13 if wanted)
   radius: 0.04
   color: white
-  extra_colors: [black, yellow]
+  extra_colors: []
   length_joint: tool_tcp_joint
   mass: 0.2        # PLACEHOLDER
   parts:
     - {shape: cylinder, color: white,  radius: 0.036, length: 0.015, at: 0.0, dz: 0.0075}   # flange ring
-    - {shape: box,      color: black,  sx: 0.040, sy: 0.070, length: 0.030, at: 0.0, dz: 0.030}    # gripper body
-    - {shape: box,      color: black,  sx: 0.014, sy: 0.012, length: 0.050, at: 0.0, dz: 0.070, xy: [0,  0.026]}  # finger
-    - {shape: box,      color: black,  sx: 0.014, sy: 0.012, length: 0.050, at: 0.0, dz: 0.070, xy: [0, -0.026]}  # finger
-    - {shape: box,      color: yellow, sx: 0.016, sy: 0.014, length: 0.015, at: 0.0, dz: 0.0925, xy: [0,  0.026]} # finger tip
-    - {shape: box,      color: yellow, sx: 0.016, sy: 0.014, length: 0.015, at: 0.0, dz: 0.0925, xy: [0, -0.026]} # finger tip
+    - {shape: cylinder, color: white,  radius: 0.010, length_frac: 0.85, at: 0.575}         # tool pointer rod
