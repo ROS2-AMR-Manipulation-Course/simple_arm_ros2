@@ -69,5 +69,5 @@ Drag the interactive marker at the tool: MoveIt solves IK live and the goal robo
 ## Exercises
 1. Run the comparison with both solvers. Change `position_threshold` in `kinematics_pick_ik.yaml` to 0.0001. What happens to the worst error and the time?
 2. Find another point that is reachable with the tool pointing forward but not down. Predict it with the wrist-centre rule first.
-3. In `check_ik.py` change `kinematics_solver_timeout` (YAML) from 0.05 to 0.005 for KDL. Which poses start to fail?
+3. Set `kinematics_solver_timeout` to 0.005 in `config/kinematics.yaml` and rerun the check. Does the number of solved poses change? (`check_ik.py` also sends its own 0.1 s timeout with every request: find out which of the two limits the solver, e.g. by also changing the script's value.)
 4. Why is the sum of `joint_4 + joint_6` all that matters at joint_5 = 0? (Hint: both axes are the same line.)
