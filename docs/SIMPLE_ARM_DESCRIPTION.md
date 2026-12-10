@@ -1,0 +1,63 @@
+# simple_arm_description  (Lessons 1-3)
+
+**Role:** the robot model. Xacro macros that read `joint.yaml` and `link.yaml`, a display launch and an RViz config. Everything else (control, MoveIt, Gazebo) builds on the link and joint names defined here.
+**Type:** ament_cmake. **Template:** `rb3_description` (joint.yaml + link.yaml + generic macros). **Status:** Lesson 1 TESTED on the local PC (build, xacro, check_urdf, launch, tf2_echo, RViz render). Lessons 2-3 not started.
+
+## Files
+```text
+simple_arm_description/
+  robots/
+    simple_arm.urdf.xacro     top-level model: includes the macros, instantiates simple_arm
+    simple_arm.xacro          generic macros: link, joint, fixed_joint, visual parts, color links
+    simple_arm/joint.yaml     SOURCE OF TRUTH: frames, axes, limits, link lengths
+    simple_arm/link.yaml      SOURCE OF TRUTH: mass, collision radius, colors, cosmetic parts
+  launch/display.launch.py    robot_state_publisher + joint_state_publisher(_gui) + RViz
+  rviz/display.rviz           fixed frame base_link, RobotModel, TF, grid
+```
+
+## Kinematics (zero pose: every link points up +z, right-hand rule)
+| Joint | Parent -> child | Axis | Offset to child (m) | Limit |
+|---|---|---|---|---|
+| joint_1 | base_link -> link_1 | z | 0.10 | ±170° |
+| joint_2 | link_1 -> link_2 | y | 0.05 | ±90° |
+| joint_3 | link_2 -> link_3 | y | 0.30 | ±120° |
+| joint_4 | link_3 -> link_4 | z | 0.25 | ±170° |
+| joint_5 | link_4 -> link_5 | y | 0.05 | ±120° |
+| joint_6 | link_5 -> link_6 | z | 0.05 | ±180° |
+| tool_tcp_joint (fixed) | link_6 -> tool_tcp | - | 0.02 | - |
+
+Zero-pose `tool_tcp` height = 0.10+0.05+0.30+0.25+0.05+0.05+0.02 = **0.82 m** (it was 0.90 m while the design had a 0.10 m gripper offset). Limits are stored in radians. Effort and velocity values are PLACEHOLDERS.
+
+## How the xacro works
+1. `simple_arm.urdf.xacro` calls `<xacro:simple_arm model_id="simple_arm"/>`.
+2. The `link` macro loads `robots/<model_id>/link.yaml` and `joint.yaml`. The link length L is the z offset of its child joint, so a length is written once (in `joint.yaml`).
+3. Each link gets: cosmetic visuals from its `parts` list, one simple cylinder for collision (`radius`, length L) and an inertial computed from `mass` with the solid-cylinder formula. `base_link` has no inertial because KDL cannot handle a root link with inertia.
+4. The `joint` macro turns a `joint.yaml` entry into a `revolute` joint.
+
+## Look and cosmetic frames
+The look follows `robot_arm_labeled_final.png`: black base disc and joint drums, yellow arm, white flange, red `tool_tcp`. RViz paints a whole link with one material, so each link has a main `color` and every extra color becomes a cosmetic child link joined by a fixed joint, with no mass and no collision:
+
+`base_link_yellow`, `link_1_black`, `link_2_black`, `link_3_black`, `link_5_black`.
+
+Ignore these frames in FK work. Real frames for FK: `base_link`, `link_1` ... `link_6`, `tool_tcp`.
+
+## Edit the model
+- Change a length: edit the child joint's `origin.xyz` in `joint.yaml`. Link visuals follow because parts use fractions of L. The flange ring thickness follows the `tool_tcp` offset.
+- Change a limit: edit `limit` in `joint.yaml` (radians).
+- Change a look: edit `parts` in `link.yaml` (field list in the file header). After any change: rebuild, then re-run the checks below.
+- Later (Lesson 10) the MoveIt YAML must be regenerated or checked against these files.
+
+## Check (Lesson 1)
+```bash
+source /opt/ros/jazzy/setup.bash && source ~/work_ros2/simple_arm_ws/install/setup.bash
+colcon build --symlink-install --packages-select simple_arm_description
+xacro $(ros2 pkg prefix simple_arm_description)/share/simple_arm_description/robots/simple_arm.urdf.xacro > /tmp/simple_arm.urdf
+check_urdf /tmp/simple_arm.urdf                      # Successfully Parsed XML
+ros2 launch simple_arm_description display.launch.py # RViz + sliders
+ros2 run tf2_ros tf2_echo base_link tool_tcp         # zero pose: Translation [0.000, 0.000, 0.820]
+```
+
+## Known limits
+- Joint sliders and joint limits not yet exercised (UNVERIFIED). Gazebo look UNVERIFIED.
+- Inertia and collision are a rough cylinder per link (Lesson 3 refines them).
+- No `ros2_control` block yet: it is added with `simple_arm_control` (Lesson 4).

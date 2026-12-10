@@ -1,0 +1,29 @@
+# simple_arm docs
+
+One page per package, in build order. Rule: build and verify one package before starting the next.
+
+| Step | Package | Page | Lessons | Status |
+|---|---|---|---|---|
+| 1 | `simple_arm_description` | [SIMPLE_ARM_DESCRIPTION.md](SIMPLE_ARM_DESCRIPTION.md) | 1-3 | exists, Lesson 1 TESTED |
+| 2 | `simple_arm_control` | [SIMPLE_ARM_CONTROL.md](SIMPLE_ARM_CONTROL.md) | 4 | PLANNED |
+| 3 | `simple_arm_moveit_config` | [SIMPLE_ARM_MOVEIT_CONFIG.md](SIMPLE_ARM_MOVEIT_CONFIG.md) | 5-10 | PLANNED |
+| 4 | `simple_arm_sim` | [SIMPLE_ARM_SIM.md](SIMPLE_ARM_SIM.md) | 11 | PLANNED |
+| 5 | `simple_arm_vision` | [SIMPLE_ARM_VISION.md](SIMPLE_ARM_VISION.md) | 12 | PLANNED |
+| 6 | `simple_arm_bringup` | [SIMPLE_ARM_BRINGUP.md](SIMPLE_ARM_BRINGUP.md) | all | PLANNED |
+
+## How the packages fit together
+```text
+Perception: camera -> ArUco -> cube pose in base_link          simple_arm_vision
+Lesson scripts (Python, MoveIt API)                            simple_arm_moveit_config/scripts
+MoveIt 2 move_group: OMPL + Pilz, KDL                          simple_arm_moveit_config
+ros2_control: joint_state_broadcaster + joint_trajectory_controller   simple_arm_control
+Plant: mock_components (fake)  ->  Gazebo Harmonic (optional)  simple_arm_control / simple_arm_sim
+TF: base_link -> link_1 ... link_6 -> tool_tcp                 simple_arm_description
+```
+Rule: controller names and the `FollowJointTrajectory` action stay identical in fake and sim, so MoveIt never changes.
+
+## Conventions
+- ROS 2 Jazzy, Gazebo Harmonic, Ubuntu 24.04. Simulation only.
+- Dimensions, limits and masses live only in `joint.yaml` and `link.yaml`. Masses, efforts, velocities, accelerations are PLACEHOLDERS.
+- TESTED = run on the local PC (state where). UNVERIFIED = written but not run. PLANNED = package does not exist yet.
+- Every new terminal: `source /opt/ros/jazzy/setup.bash && source ~/work_ros2/simple_arm_ws/install/setup.bash`.
