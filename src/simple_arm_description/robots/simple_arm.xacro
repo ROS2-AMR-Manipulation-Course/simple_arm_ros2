@@ -3,6 +3,8 @@
   <!-- Generic macros (rb3_description style). All numbers come from simple_arm/joint.yaml
        and simple_arm/link.yaml. -->
 
+  <xacro:include filename="$(find simple_arm_description)/robots/inertia.xacro" />
+
   <!-- Company colors (rgba), written inline in every <visual>. RViz paints one whole link with ONE
        material, so link.yaml gives each link a main color and extra colors become child links. -->
   <xacro:property name="rgba_of" value="${dict(yellow='1.0 0.80 0.0 1.0', black='0.1 0.1 0.1 1.0', white='0.95 0.95 0.95 1.0', red='0.9 0.05 0.05 1.0')}" />
@@ -49,7 +51,7 @@
     </xacro:if>
   </xacro:macro>
 
-  <!-- Link: cosmetic parts from link.yaml; simple cylinder (radius, L = child joint z) for collision and inertia. -->
+  <!-- Link: cosmetic parts from link.yaml; one simple cylinder (radius, L = child joint z) for collision and inertia. -->
   <xacro:macro name="link" params="name model_id:=^ has_inertial:=true">
     <xacro:property name="links_props" value="${xacro.load_yaml('$(find simple_arm_description)/robots/' + model_id + '/link.yaml')}" />
     <xacro:property name="joints_props" value="${xacro.load_yaml('$(find simple_arm_description)/robots/' + model_id + '/joint.yaml')}" />
@@ -57,9 +59,6 @@
     <xacro:property name="r" value="${p['radius']}" />
     <xacro:property name="m" value="${p['mass']}" />
     <xacro:property name="l" value="${float(joints_props[p['length_joint']]['origin']['xyz'].split()[2])}" />
-    <!-- solid cylinder about its centre: Ixx=Iyy=m(3r^2+l^2)/12, Izz=m r^2/2 -->
-    <xacro:property name="ixx" value="${m * (3 * r * r + l * l) / 12.0}" />
-    <xacro:property name="izz" value="${m * r * r / 2.0}" />
 
     <link name="${name}">
       <xacro:visual_parts parts="${p['parts']}" L="${l}" color="${p['color']}" />
@@ -68,11 +67,7 @@
         <geometry><cylinder radius="${r}" length="${l}" /></geometry>
       </collision>
       <xacro:if value="${has_inertial}">
-        <inertial>
-          <origin xyz="0 0 ${l / 2.0}" rpy="0 0 0" />
-          <mass value="${m}" />
-          <inertia ixx="${ixx}" ixy="0" ixz="0" iyy="${ixx}" iyz="0" izz="${izz}" />
-        </inertial>
+        <xacro:cylinder_inertia m="${m}" r="${r}" l="${l}" />
       </xacro:if>
     </link>
     <xacro:color_links parent="${name}" parts="${p['parts']}" L="${l}" colors="${p['extra_colors']}" />
@@ -88,6 +83,7 @@
       <child link="${p['child']}" />
       <axis xyz="${p['axis']['xyz']}" />
       <limit lower="${lim['lower']}" upper="${lim['upper']}" effort="${lim['effort']}" velocity="${lim['velocity']}" />
+      <dynamics damping="${p['dynamics']['damping']}" friction="${p['dynamics']['friction']}" />
     </joint>
   </xacro:macro>
 
@@ -102,8 +98,10 @@
   </xacro:macro>
 
   <xacro:macro name="simple_arm" params="model_id">
-    <!-- root link without inertia: KDL (MoveIt) cannot handle a root link with inertia -->
-    <xacro:link name="base_link" has_inertial="false" />
+    <!-- `world` is the root: massless, because KDL (MoveIt) rejects a root link with inertia, while
+         Gazebo drops a model whose root has none. A fixed joint to `world` also fixes the arm to the ground. -->
+    <link name="world" />
+    <xacro:link name="base_link" />
     <xacro:link name="link_1" />
     <xacro:link name="link_2" />
     <xacro:link name="link_3" />
@@ -119,6 +117,7 @@
       </visual>
     </link>
 
+    <xacro:fixed_joint name="world_joint" />
     <xacro:joint name="joint_1" />
     <xacro:joint name="joint_2" />
     <xacro:joint name="joint_3" />

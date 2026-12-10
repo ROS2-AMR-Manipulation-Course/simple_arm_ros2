@@ -3,13 +3,20 @@
 # origin.xyz = offset of the child frame in the parent frame = the LINK LENGTH (m).
 # Zero-pose tool_tcp height = 0.10+0.05+0.30+0.25+0.05+0.05+0.02 = 0.82 m.
 # (tool_tcp offset = flange ring thickness; was 0.10 / 0.90 m in the first design table.)
-# Limits are in radians. effort/velocity are TEACHING PLACEHOLDERS, not hardware data.
+# Limits are in radians. effort, velocity and dynamics (damping, friction) are TEACHING PLACEHOLDERS, not hardware data.
+world_joint:  # fixed: arm bolted to the world (needed so Gazebo keeps the base in place)
+  type: fixed
+  parent: world
+  child: base_link
+  origin: {xyz: "0 0 0", rpy: "0 0 0"}
+
 joint_1:  # base yaw, +-170 deg
   parent: base_link
   child: link_1
   origin: {xyz: "0 0 0.10", rpy: "0 0 0"}   # floor -> joint_1
   axis: {xyz: "0 0 1"}
   limit: {lower: -2.9671, upper: 2.9671, effort: 50.0, velocity: 2.0}   # PLACEHOLDER effort/velocity
+  dynamics: {damping: 1.0, friction: 0.2}   # PLACEHOLDER (damping Nms/rad, friction Nm)
 
 joint_2:  # shoulder pitch, +-90 deg
   parent: link_1
@@ -17,6 +24,7 @@ joint_2:  # shoulder pitch, +-90 deg
   origin: {xyz: "0 0 0.05", rpy: "0 0 0"}   # turret
   axis: {xyz: "0 1 0"}
   limit: {lower: -1.5708, upper: 1.5708, effort: 50.0, velocity: 2.0}   # PLACEHOLDER effort/velocity
+  dynamics: {damping: 1.0, friction: 0.2}   # PLACEHOLDER (damping Nms/rad, friction Nm)
 
 joint_3:  # elbow pitch, +-120 deg
   parent: link_2
@@ -24,6 +32,7 @@ joint_3:  # elbow pitch, +-120 deg
   origin: {xyz: "0 0 0.30", rpy: "0 0 0"}   # upper arm
   axis: {xyz: "0 1 0"}
   limit: {lower: -2.0944, upper: 2.0944, effort: 30.0, velocity: 2.0}   # PLACEHOLDER effort/velocity
+  dynamics: {damping: 0.8, friction: 0.2}   # PLACEHOLDER (damping Nms/rad, friction Nm)
 
 joint_4:  # wrist roll (along link), +-170 deg
   parent: link_3
@@ -31,6 +40,7 @@ joint_4:  # wrist roll (along link), +-170 deg
   origin: {xyz: "0 0 0.25", rpy: "0 0 0"}   # forearm
   axis: {xyz: "0 0 1"}
   limit: {lower: -2.9671, upper: 2.9671, effort: 10.0, velocity: 3.0}   # PLACEHOLDER effort/velocity
+  dynamics: {damping: 0.3, friction: 0.1}   # PLACEHOLDER (damping Nms/rad, friction Nm)
 
 joint_5:  # wrist pitch, +-120 deg
   parent: link_4
@@ -38,6 +48,7 @@ joint_5:  # wrist pitch, +-120 deg
   origin: {xyz: "0 0 0.05", rpy: "0 0 0"}   # joint_4 -> joint_5
   axis: {xyz: "0 1 0"}
   limit: {lower: -2.0944, upper: 2.0944, effort: 10.0, velocity: 3.0}   # PLACEHOLDER effort/velocity
+  dynamics: {damping: 0.3, friction: 0.1}   # PLACEHOLDER (damping Nms/rad, friction Nm)
 
 joint_6:  # flange roll (along link), +-180 deg
   parent: link_5
@@ -45,6 +56,7 @@ joint_6:  # flange roll (along link), +-180 deg
   origin: {xyz: "0 0 0.05", rpy: "0 0 0"}   # joint_5 -> joint_6
   axis: {xyz: "0 0 1"}
   limit: {lower: -3.1416, upper: 3.1416, effort: 5.0, velocity: 3.0}   # PLACEHOLDER effort/velocity
+  dynamics: {damping: 0.2, friction: 0.05}   # PLACEHOLDER (damping Nms/rad, friction Nm)
 
 tool_tcp_joint:  # fixed: joint_6 -> tool point on the flange face
   type: fixed

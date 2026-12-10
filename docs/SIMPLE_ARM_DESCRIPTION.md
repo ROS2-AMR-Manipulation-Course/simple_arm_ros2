@@ -1,7 +1,7 @@
 # simple_arm_description  (Lessons 1-3)
 
 **Role:** the robot model. Xacro macros that read `joint.yaml` and `link.yaml`, a display launch and an RViz config. Everything else (control, MoveIt, Gazebo) builds on the link and joint names defined here.
-**Type:** ament_cmake. **Template:** `rb3_description` (joint.yaml + link.yaml + generic macros). **Status:** Lesson 1 TESTED on the local PC (build, xacro, check_urdf, launch, tf2_echo, RViz render). Lesson 2 TESTED (FK check). Lesson 3 not started.
+**Type:** ament_cmake. **Template:** `rb3_description` (joint.yaml + link.yaml + generic macros). **Status:** Lesson 1 TESTED on the local PC (build, xacro, check_urdf, launch, tf2_echo, RViz render). Lesson 2 TESTED (FK check). Lesson 3 TESTED (physical properties).
 
 ## Files
 ```text
@@ -25,13 +25,14 @@ simple_arm_description/
 | joint_5 | link_4 -> link_5 | y | 0.05 | ±120° |
 | joint_6 | link_5 -> link_6 | z | 0.05 | ±180° |
 | tool_tcp_joint (fixed) | link_6 -> tool_tcp | - | 0.02 | - |
+| world_joint (fixed) | world -> base_link | - | 0 | - |
 
 Zero-pose `tool_tcp` height = 0.10+0.05+0.30+0.25+0.05+0.05+0.02 = **0.82 m** (it was 0.90 m while the design had a 0.10 m gripper offset). Limits are stored in radians. Effort and velocity values are PLACEHOLDERS.
 
 ## How the xacro works
 1. `simple_arm.urdf.xacro` calls `<xacro:simple_arm model_id="simple_arm"/>`.
 2. The `link` macro loads `robots/<model_id>/link.yaml` and `joint.yaml`. The link length L is the z offset of its child joint, so a length is written once (in `joint.yaml`).
-3. Each link gets: cosmetic visuals from its `parts` list, one simple cylinder for collision (`radius`, length L) and an inertial computed from `mass` with the solid-cylinder formula. `base_link` has no inertial because KDL cannot handle a root link with inertia.
+3. Each link gets: cosmetic visuals from its `parts` list, one simple cylinder for collision (`radius`, length L) and an inertial computed from `mass` with the solid-cylinder formula. The root is a massless `world` link (fixed `world_joint` to `base_link`): KDL rejects a root link with inertia and Gazebo drops a model whose root has none.
 4. The `joint` macro turns a `joint.yaml` entry into a `revolute` joint.
 
 ## Look and cosmetic frames
@@ -63,7 +64,10 @@ ros2 run tf2_ros tf2_echo base_link tool_tcp         # zero pose: Translation [0
 ros2 launch simple_arm_description fk_check.launch.py
 ```
 
+## Lesson 3: physical properties
+`robots/inertia.xacro` (cylinder, box, sphere inertia macros), `dynamics` in `joint.yaml`, massless root `world` + `world_joint`, `scripts/check_model.py`. Explained in [PHYSICAL_PROPERTIES.md](PHYSICAL_PROPERTIES.md). TESTED on the local PC: `ros2 run simple_arm_description check_model.py` -> PASS.
+
 ## Known limits
 - Joint sliders and joint limits not yet exercised (UNVERIFIED). Gazebo look UNVERIFIED.
-- Inertia and collision are a rough cylinder per link (Lesson 3 refines them).
+- Inertia and collision are one cylinder per link (a deliberate simplification, see PHYSICAL_PROPERTIES.md).
 - No `ros2_control` block yet: it is added with `simple_arm_control` (Lesson 4).

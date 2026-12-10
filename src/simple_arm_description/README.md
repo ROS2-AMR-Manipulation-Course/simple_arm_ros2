@@ -8,6 +8,12 @@ Xacro model of the simple 6-DOF teaching arm (Lessons 1-3). Template: `rb3_descr
 - `robots/simple_arm.xacro`: generic `link` / `joint` macros. `robots/simple_arm.urdf.xacro`: top-level model.
 - Masses, efforts and velocities are PLACEHOLDERS, not hardware data.
 
+## Lesson 3: physical properties
+```bash
+ros2 run simple_arm_description check_model.py   # load (xacro, check_urdf, gz sdf -k), inertia, limits, gravity torque
+```
+Explained in `docs/PHYSICAL_PROPERTIES.md`. `robots/inertia.xacro` holds the inertia macros. Root link is a massless `world` (fixed `world_joint` to `base_link`).
+
 ## Lesson 2: FK check
 ```bash
 ros2 launch simple_arm_description fk_check.launch.py   # 5 poses, hand formula vs TF, PASS within 1 mm
@@ -25,6 +31,7 @@ ros2 run tf2_ros tf2_echo base_link tool_tcp                  # zero pose: Trans
 
 ## Status
 - TESTED (local PC, Ubuntu 24.04 / Jazzy): colcon build, xacro, check_urdf, launch without warnings, tf2_echo z = 0.820 (tool_tcp offset 0.02 m).
+- TESTED (Lesson 3, local PC): `check_model.py` PASS (xacro, check_urdf, gz sdf -k, 7 inertias, 6 limits, 3 gravity torques); Lessons 1-2 re-run after the change: still PASS.
 - TESTED (Lesson 2, local PC): `fk_check.launch.py` -> 5 poses, error 0.000 mm, PASS.
 - TESTED: redesign rendered in RViz (screenshot of a bent pose): colors and shapes match the picture.
-- UNVERIFIED: joint sliders; joint limits not exercised; Gazebo look; no gripper (Lesson 13 optional).
+- UNVERIFIED: dynamics (damping, friction) in a real Gazebo run; joint sliders; joint limits not exercised; Gazebo look; no gripper (Lesson 13 optional).

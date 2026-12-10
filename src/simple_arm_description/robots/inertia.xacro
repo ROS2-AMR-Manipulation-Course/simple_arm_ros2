@@ -1,0 +1,44 @@
+<?xml version="1.0"?>
+<robot xmlns:xacro="http://www.ros.org/wiki/xacro">
+  <!-- Inertia macros (Lesson 3). Each macro emits a complete <inertial> block.
+       Inertia = how hard it is to spin a body about an axis. For a body with mass m and a simple shape
+       there are closed formulas (about the centre of mass, along the shape's own axes).
+       A wrong inertia makes Gazebo jitter or explode, so the numbers must be physically possible:
+       m > 0, Ixx, Iyy, Izz > 0 and Ixx + Iyy >= Izz (and the other two combinations).
+       All masses are TEACHING PLACEHOLDERS (see link.yaml). -->
+
+  <!-- Solid cylinder, axis along z, radius r, length l. The link frame sits at the cylinder's bottom
+       face, so the centre of mass is at z = l/2.
+         Ixx = Iyy = m (3 r^2 + l^2) / 12      Izz = m r^2 / 2 -->
+  <xacro:macro name="cylinder_inertia" params="m r l">
+    <inertial>
+      <origin xyz="0 0 ${l / 2.0}" rpy="0 0 0" />
+      <mass value="${m}" />
+      <inertia ixx="${m * (3 * r * r + l * l) / 12.0}" ixy="0" ixz="0"
+               iyy="${m * (3 * r * r + l * l) / 12.0}" iyz="0"
+               izz="${m * r * r / 2.0}" />
+    </inertial>
+  </xacro:macro>
+
+  <!-- Solid box, size x*y*z, frame at the bottom face centre (centre of mass at z/2).
+         Ixx = m (y^2 + z^2) / 12   Iyy = m (x^2 + z^2) / 12   Izz = m (x^2 + y^2) / 12 -->
+  <xacro:macro name="box_inertia" params="m x y z">
+    <inertial>
+      <origin xyz="0 0 ${z / 2.0}" rpy="0 0 0" />
+      <mass value="${m}" />
+      <inertia ixx="${m * (y * y + z * z) / 12.0}" ixy="0" ixz="0"
+               iyy="${m * (x * x + z * z) / 12.0}" iyz="0"
+               izz="${m * (x * x + y * y) / 12.0}" />
+    </inertial>
+  </xacro:macro>
+
+  <!-- Solid sphere, radius r, frame at the centre.   I = 2 m r^2 / 5 on every axis -->
+  <xacro:macro name="sphere_inertia" params="m r">
+    <inertial>
+      <origin xyz="0 0 0" rpy="0 0 0" />
+      <mass value="${m}" />
+      <inertia ixx="${2.0 * m * r * r / 5.0}" ixy="0" ixz="0"
+               iyy="${2.0 * m * r * r / 5.0}" iyz="0" izz="${2.0 * m * r * r / 5.0}" />
+    </inertial>
+  </xacro:macro>
+</robot>

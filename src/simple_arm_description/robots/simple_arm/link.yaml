@@ -1,6 +1,7 @@
 # Source of truth for link look and mass (Lesson 1; inertia/collision refined in Lesson 3).
 # Link length L = z of the child joint named in length_joint (joint.yaml): never repeated here.
-# radius = radius of the simple collision/inertia cylinder (approximation, refined in Lesson 3).
+# radius = radius of the ONE collision/inertia cylinder per link (length L). Chosen to cover the widest
+# cosmetic part of the link (e.g. the joint drum), so collision is slightly fatter than the look.
 # mass values are TEACHING PLACEHOLDERS, not hardware data.
 # visual parts (cosmetic only, drawn in the link frame, +z along the link):
 #   shape: cylinder | box | sphere ; color: yellow | black | white | red
@@ -12,11 +13,11 @@
 # Design follows robot_arm_labeled_final.png: black joint drums with yellow caps, yellow arm, white flange.
 
 base_link:
-  radius: 0.10
+  radius: 0.11
   color: black
   extra_colors: [yellow]
   length_joint: joint_1
-  mass: 2.0        # PLACEHOLDER (unused: base_link is the root, no inertial)
+  mass: 2.0        # PLACEHOLDER
   parts:
     - {shape: cylinder, color: black,  radius: 0.095, length: 0.050, at: 0.0, dz: 0.025}   # black base disc
     - {shape: cylinder, color: yellow, radius: 0.110, length: 0.015, at: 0.0, dz: 0.0575}  # yellow base plate
@@ -33,7 +34,7 @@ link_1:  # turret
     - {shape: cylinder, color: black,  radius: 0.055, length: 0.012, at: 0.0, dz: 0.006}   # joint_1 bearing ring
 
 link_2:  # upper arm, starts with the joint_2 drum
-  radius: 0.05
+  radius: 0.058
   color: yellow
   extra_colors: [black]
   length_joint: joint_3
@@ -45,7 +46,7 @@ link_2:  # upper arm, starts with the joint_2 drum
     - {shape: box,      color: black,  sx: 0.078, sy: 0.068, length_frac: 0.06, at: 0.35}          # black band
 
 link_3:  # forearm, starts with the joint_3 drum
-  radius: 0.04
+  radius: 0.052
   color: yellow
   extra_colors: [black]
   length_joint: joint_4
@@ -77,7 +78,7 @@ link_5:  # wrist pitch body, starts with the joint_5 drum
     - {shape: cylinder, color: yellow, radius: 0.028, length_frac: 1.0, at: 0.5}
 
 link_6:  # flange ring only (no gripper; added in Lesson 13 if wanted)
-  radius: 0.04
+  radius: 0.036
   color: white
   extra_colors: []
   length_joint: tool_tcp_joint
