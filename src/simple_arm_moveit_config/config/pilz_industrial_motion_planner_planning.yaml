@@ -6,6 +6,11 @@ request_adapters:
   - default_planning_request_adapters/CheckStartStateBounds
   - default_planning_request_adapters/CheckStartStateCollision
 
+# Added in Lesson 6: Pilz does not check the path it generates, so without this adapter a PTP plan through an
+# obstacle is reported as SUCCESS. ValidateSolution rejects any plan with a colliding waypoint.
+response_adapters:
+  - default_planning_response_adapters/ValidateSolution
+
 default_planner_config: PTP
 capabilities: >-
     pilz_industrial_motion_planner/MoveGroupSequenceAction

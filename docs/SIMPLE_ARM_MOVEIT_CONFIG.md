@@ -2,7 +2,7 @@
 
 **Role:** MoveIt 2 configuration, launch files and the lesson scripts. It owns no robot model (that is `simple_arm_description`) and no controllers (`simple_arm_control`).
 **Type:** ament_cmake. **Template:** `irb1200_moveit_config` and `docs/MOVEIT_CONFIG.md` in irb1200_ws. **Depends on:** description, control.
-**Status:** Lesson 5 TESTED on the local PC (fake hardware, Jazzy). Lessons 6-10 PLANNED (table at the end).
+**Status:** Lessons 5-6 TESTED on the local PC (fake hardware, Jazzy). Lessons 7-10 PLANNED (table at the end).
 
 ## Idea
 `move_group` plans a path for the planning group `arm`, checks it for collisions, and hands it to the `joint_trajectory_controller` through the `FollowJointTrajectory` action (Lesson 4). The RViz MotionPlanning panel and our scripts both talk to `move_group` through the same action, `/move_action`.
@@ -17,7 +17,7 @@ RViz panel / script --/move_action--> move_group (OMPL | Pilz, KDL, collision ma
 ## Files
 ```text
 simple_arm_moveit_config/
-  config/simple_arm.srdf                      GENERATED: group arm, states home/ready, collision matrix
+  config/simple_arm.srdf                      GENERATED: group arm, 5 named states (home, ready, left, right, forward), collision matrix
   config/kinematics.yaml                      KDL for group arm
   config/joint_limits.yaml                    ONLY acceleration (PLACEHOLDER) + default scaling 0.2
   config/pilz_cartesian_limits.yaml           PLACEHOLDER, used from Lesson 8
@@ -28,12 +28,14 @@ simple_arm_moveit_config/
   rviz/moveit.rviz                            standard MoveIt layout (Panda template): Displays, Trajectory, PlanningScene, MotionPlanning; group arm, fixed frame world, scaling 0.2
   scripts/generate_collision_matrix.py        bootstrap + sampling of the collision matrix
   scripts/check_moveit.py                     Lesson 5 check
+  scripts/moveit_helper.py                    shared helper: SRDF poses, FK, plan-only requests, metrics, obstacle box (Lessons 6+)
+  scripts/check_planning.py                   Lesson 6 check (see PLANNING_BASICS.md)
 ```
 
 ## Lesson 5: what was set up
-- **Group `arm`:** a chain from `base_link` to `tool_tcp` (6 joints). Named states `home` (all zero) and `ready` = [0, 0.4, 0.4, 0, 0.7, 0] (arbitrary, inside the limits). FK of `tool_tcp` at `ready` = (0.4019, 0, 0.6403) m, equal to the Lesson 2 formula.
+- **Group `arm`:** a chain from `base_link` to `tool_tcp` (6 joints). Named states `home` (all zero) and `ready` = [0, 0.4, 0.4, 0, 0.7, 0] (arbitrary, inside the limits); Lesson 6 added `left`, `right`, `forward` (table in [PLANNING_BASICS.md](PLANNING_BASICS.md)). FK of `tool_tcp` at `ready` = (0.4019, 0, 0.6403) m, equal to the Lesson 2 formula.
 - **No virtual joint:** the URDF root is already the massless `world` link (Lesson 3), so MoveIt's planning frame is `world` and `base_link` sits at its origin.
-- **Planners:** OMPL (default) and Pilz (`PTP`, `LIN`, `CIRC`). Default velocity and acceleration scaling 0.2.
+- **Planners:** OMPL (default) and Pilz (`PTP`, `LIN`, `CIRC`). Default velocity and acceleration scaling 0.2. The Pilz pipeline has the `ValidateSolution` response adapter (added in Lesson 6): without it Pilz reported SUCCESS for a path through an obstacle.
 - **Limits:** position and velocity limits are read from the URDF `<limit>` tags, so `joint.yaml` stays the only source. `joint_limits.yaml` adds only acceleration, which the URDF cannot hold: all values are PLACEHOLDERS (3 rad/s² for joints 1-3, 5 rad/s² for 4-6). TESTED: planning `joint_1` to 2.0 rad at full scaling peaks at 2.000 rad/s = the `joint.yaml` limit.
 - **Controller mapping:** must equal ros2_control: `joint_trajectory_controller`, action `follow_joint_trajectory`.
 
@@ -84,10 +86,12 @@ TESTED output: `compute_fk` tool_tcp @ ready = (0.4019, 0.0000, 0.6403); OMPL pl
 - Acceleration limits and Pilz Cartesian limits are PLACEHOLDERS.
 - The collision matrix is sampled (3000 states): rare poses could be missed. Collision shapes are one cylinder per link.
 
-## Lessons 6-10 (PLANNED)
+## Lesson 6: planning basics (TESTED)
+See [PLANNING_BASICS.md](PLANNING_BASICS.md): 5 named poses planned, joint vs pose goal, OMPL vs Pilz PTP, scaling, obstacle. Check: `ros2 run simple_arm_moveit_config check_planning.py` with `demo.launch.py rviz:=false` running.
+
+## Lessons 7-10 (PLANNED)
 | Lesson | Content |
 |---|---|
-| 6 Planning basics | Joint and pose goals, OMPL vs Pilz, scaling, obstacle changes the plan; 5 named poses |
 | 7 IK and singularities | KDL vs other solvers (pick_ik is installed), multiple solutions, unreachable and singular pose |
 | 8 Cartesian motion | `compute_cartesian_path`, Pilz LIN, 20 cm line, path fraction |
 | 9 Scripting | `moveit_py` or MoveGroupInterface in `scripts/`: A, B, home |
