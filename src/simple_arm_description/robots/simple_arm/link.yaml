@@ -83,4 +83,4 @@ link_6:  # flange ring only (no gripper; added in Lesson 13 if wanted)
   length_joint: tool_tcp_joint
   mass: 0.2        # PLACEHOLDER
   parts:
-    - {shape: cylinder, color: white,  radius: 0.036, length: 0.015, at: 0.0, dz: 0.0075}   # flange ring
+    - {shape: cylinder, color: white,  radius: 0.036, length_frac: 1.0, at: 0.5}   # flange ring, as thick as the tool_tcp offset

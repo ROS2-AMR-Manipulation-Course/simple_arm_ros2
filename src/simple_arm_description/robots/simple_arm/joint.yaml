@@ -1,7 +1,8 @@
 # Source of truth for joint frames, axes and limits (Lesson 1).
 # Zero pose: every link points straight up (+z). Right-hand rule for positive rotation.
 # origin.xyz = offset of the child frame in the parent frame = the LINK LENGTH (m).
-# Zero-pose tool_tcp height = 0.10+0.05+0.30+0.25+0.05+0.05+0.10 = 0.90 m.
+# Zero-pose tool_tcp height = 0.10+0.05+0.30+0.25+0.05+0.05+0.02 = 0.82 m.
+# (tool_tcp offset = flange ring thickness; was 0.10 / 0.90 m in the first design table.)
 # Limits are in radians. effort/velocity are TEACHING PLACEHOLDERS, not hardware data.
 joint_1:  # base yaw, +-170 deg
   parent: base_link
@@ -45,8 +46,8 @@ joint_6:  # flange roll (along link), +-180 deg
   axis: {xyz: "0 0 1"}
   limit: {lower: -3.1416, upper: 3.1416, effort: 5.0, velocity: 3.0}   # PLACEHOLDER effort/velocity
 
-tool_tcp_joint:  # fixed: joint_6 -> tool point
+tool_tcp_joint:  # fixed: joint_6 -> tool point on the flange face
   type: fixed
   parent: link_6
   child: tool_tcp
-  origin: {xyz: "0 0 0.10", rpy: "0 0 0"}
+  origin: {xyz: "0 0 0.02", rpy: "0 0 0"}

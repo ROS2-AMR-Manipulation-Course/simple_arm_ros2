@@ -24,7 +24,7 @@ Zero pose: every link points straight up (+z). Right-hand rule for positive rota
 | joint_6 | z (along link) | flange roll | ±180° |
 
 Lengths (m): floor to joint_1 0.10, turret 0.05, upper arm 0.30, forearm 0.25, joint_4 to joint_5 0.05,
-joint_5 to joint_6 0.05, joint_6 to tool_tcp 0.10. Zero-pose tool_tcp height = 0.90 m.
+joint_5 to joint_6 0.05, joint_6 to tool_tcp 0.02 (flange ring, no gripper). Zero-pose tool_tcp height = 0.82 m.
 Masses, efforts, velocities and acceleration limits are TEACHING PLACEHOLDERS, not hardware data.
 
 ## Architecture
@@ -72,7 +72,7 @@ The IRB 1200 is far bigger than our teaching arm. Take the structure, not the si
 | # | Lesson | Build | Check (done when) |
 |---|---|---|---|
 | 0 | Environment | ROS 2 Jazzy, MoveIt, ros2_control, workspace, git | `printenv ROS_DISTRO` = jazzy; talker/listener works |
-| 1 | Describe the robot | Xacro model, view launch, RViz | `check_urdf` passes; zero-pose `tool_tcp` z = 0.9000 via `tf2_echo` |
+| 1 | Describe the robot | Xacro model, view launch, RViz | `check_urdf` passes; zero-pose `tool_tcp` z = 0.8200 via `tf2_echo` |
 | 2 | Forward kinematics | FK worksheet, `fk_check.py` | Hand prediction = `tf2_echo` at 5 poses (within 1 mm) |
 | 3 | Physical properties | Inertia, collision, limits | Inertia macros explained; model loads cleanly |
 | 4 | ros2_control | `mock_components`, joint_trajectory_controller, tolerances | Controllers active; goal reached; out-of-limit goal not reported as success |
@@ -102,5 +102,5 @@ The IRB 1200 is far bigger than our teaching arm. Take the structure, not the si
 ## Status
 - Lesson 0: done (Ubuntu 24.04.5, ROS_DISTRO=jazzy, Gazebo Sim 8.15 Harmonic, MoveIt/ros2_control/xacro installed; talker/listener not run: UNVERIFIED)
 - Package change: `simple_arm_demos` removed. `simple_arm_vision` is a separate package placed right after `simple_arm_sim` in the build order (Lesson 12). Lesson scripts go in `simple_arm_moveit_config/scripts/`.
-- Lesson 1: package `simple_arm_description` created; look redesigned to match `robot_arm_labeled_final.png` (black joint drums, yellow arm, white flange ring only (gripper removed), red tool_tcp; extra colors are cosmetic child links `<link>_<color>`). TESTED on local PC: colcon build, xacro, check_urdf, display.launch.py without warnings, `tf2_echo base_link tool_tcp` z = 0.900, RViz render of a bent pose. UNVERIFIED: joint sliders, Gazebo look.
+- Lesson 1: package `simple_arm_description` created; look redesigned to match `robot_arm_labeled_final.png` (black joint drums, yellow arm, white flange ring only (gripper removed), red tool_tcp; extra colors are cosmetic child links `<link>_<color>`). TESTED on local PC: colcon build, xacro, check_urdf, display.launch.py without warnings, `tf2_echo base_link tool_tcp` z = 0.820 (tool_tcp offset changed 0.10 -> 0.02, height 0.90 -> 0.82), RViz render of a bent pose. UNVERIFIED: joint sliders, Gazebo look.
 

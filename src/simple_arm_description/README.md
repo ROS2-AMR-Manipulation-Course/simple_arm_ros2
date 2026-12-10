@@ -14,10 +14,10 @@ source /opt/ros/jazzy/setup.bash && source ~/work_ros2/simple_arm_ws/install/set
 xacro $(ros2 pkg prefix simple_arm_description)/share/simple_arm_description/robots/simple_arm.urdf.xacro > /tmp/simple_arm.urdf
 check_urdf /tmp/simple_arm.urdf            # Successfully Parsed XML
 ros2 launch simple_arm_description display.launch.py          # RViz + joint sliders
-ros2 run tf2_ros tf2_echo base_link tool_tcp                  # zero pose: Translation [0, 0, 0.900]
+ros2 run tf2_ros tf2_echo base_link tool_tcp                  # zero pose: Translation [0, 0, 0.820]
 ```
 
 ## Status
-- TESTED (local PC, Ubuntu 24.04 / Jazzy): colcon build, xacro, check_urdf, launch without warnings, tf2_echo z = 0.900.
+- TESTED (local PC, Ubuntu 24.04 / Jazzy): colcon build, xacro, check_urdf, launch without warnings, tf2_echo z = 0.820 (tool_tcp offset 0.02 m).
 - TESTED: redesign rendered in RViz (screenshot of a bent pose): colors and shapes match the picture.
 - UNVERIFIED: joint sliders; joint limits not exercised; Gazebo look; no gripper (Lesson 13 optional).
