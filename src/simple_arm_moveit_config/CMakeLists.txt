@@ -1,0 +1,10 @@
+cmake_minimum_required(VERSION 3.8)
+project(simple_arm_moveit_config)
+
+find_package(ament_cmake REQUIRED)
+
+install(DIRECTORY config launch rviz DESTINATION share/${PROJECT_NAME})
+install(PROGRAMS scripts/generate_collision_matrix.py scripts/check_moveit.py
+  DESTINATION lib/${PROJECT_NAME})
+
+ament_package()

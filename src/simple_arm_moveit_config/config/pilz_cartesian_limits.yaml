@@ -1,0 +1,6 @@
+# PLACEHOLDER Cartesian limits for Pilz (conservative, teaching values). Used in Lesson 8.
+cartesian_limits:
+  max_trans_vel: 0.3
+  max_trans_acc: 0.6
+  max_trans_dec: -0.6
+  max_rot_vel: 1.0

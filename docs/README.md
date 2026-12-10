@@ -6,7 +6,7 @@ One page per package, in build order. Rule: build and verify one package before 
 |---|---|---|---|---|
 | 1 | `simple_arm_description` | [SIMPLE_ARM_DESCRIPTION.md](SIMPLE_ARM_DESCRIPTION.md) | 1-3 | exists, Lessons 1-3 TESTED |
 | 2 | `simple_arm_control` | [SIMPLE_ARM_CONTROL.md](SIMPLE_ARM_CONTROL.md) | 4 | exists, Lesson 4 TESTED (fake hardware) |
-| 3 | `simple_arm_moveit_config` | [SIMPLE_ARM_MOVEIT_CONFIG.md](SIMPLE_ARM_MOVEIT_CONFIG.md) | 5-10 | PLANNED |
+| 3 | `simple_arm_moveit_config` | [SIMPLE_ARM_MOVEIT_CONFIG.md](SIMPLE_ARM_MOVEIT_CONFIG.md) | 5-10 | exists, Lesson 5 TESTED (fake hardware) |
 | 4 | `simple_arm_sim` | [SIMPLE_ARM_SIM.md](SIMPLE_ARM_SIM.md) | 11 | PLANNED |
 | 5 | `simple_arm_vision` | [SIMPLE_ARM_VISION.md](SIMPLE_ARM_VISION.md) | 12 | PLANNED |
 | 6 | `simple_arm_bringup` | [SIMPLE_ARM_BRINGUP.md](SIMPLE_ARM_BRINGUP.md) | all | PLANNED |

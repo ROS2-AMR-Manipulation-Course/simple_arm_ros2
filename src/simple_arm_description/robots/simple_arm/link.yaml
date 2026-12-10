@@ -1,7 +1,7 @@
 # Source of truth for link look and mass (Lesson 1; inertia/collision refined in Lesson 3).
 # Link length L = z of the child joint named in length_joint (joint.yaml): never repeated here.
-# radius = radius of the ONE collision/inertia cylinder per link (length L). Chosen to cover the widest
-# cosmetic part of the link (e.g. the joint drum), so collision is slightly fatter than the look.
+# radius = radius of the ONE collision/inertia cylinder per link (length L). Chosen to cover the main body
+# of the link. It is checked with the MoveIt collision matrix (Lesson 5): too fat gives false self-collisions.
 # mass values are TEACHING PLACEHOLDERS, not hardware data.
 # visual parts (cosmetic only, drawn in the link frame, +z along the link):
 #   shape: cylinder | box | sphere ; color: yellow | black | white | red
@@ -34,7 +34,7 @@ link_1:  # turret
     - {shape: cylinder, color: black,  radius: 0.055, length: 0.012, at: 0.0, dz: 0.006}   # joint_1 bearing ring
 
 link_2:  # upper arm, starts with the joint_2 drum
-  radius: 0.058
+  radius: 0.048   # fits the arm bar, NOT the drum: a wider cylinder dips into the base when the arm lies horizontal
   color: yellow
   extra_colors: [black]
   length_joint: joint_3
