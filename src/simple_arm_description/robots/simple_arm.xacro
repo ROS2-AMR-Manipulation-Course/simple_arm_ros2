@@ -1,0 +1,92 @@
+<?xml version="1.0"?>
+<robot xmlns:xacro="http://www.ros.org/wiki/xacro">
+  <!-- Generic macros (rb3_description style). All numbers come from simple_arm/joint.yaml
+       and simple_arm/link.yaml. -->
+
+  <material name="yellow"><color rgba="1.0 0.80 0.0 1.0"/></material>
+  <material name="black"><color rgba="0.1 0.1 0.1 1.0"/></material>
+  <material name="white"><color rgba="0.95 0.95 0.95 1.0"/></material>
+  <material name="red"><color rgba="0.9 0.05 0.05 1.0"/></material>
+
+  <!-- Cylinder link along +z whose length is the z of its child joint. -->
+  <xacro:macro name="link" params="name model_id:=^ has_inertial:=true">
+    <xacro:property name="links_props" value="${xacro.load_yaml('$(find simple_arm_description)/robots/' + model_id + '/link.yaml')}" />
+    <xacro:property name="joints_props" value="${xacro.load_yaml('$(find simple_arm_description)/robots/' + model_id + '/joint.yaml')}" />
+    <xacro:property name="p" value="${links_props[name]}" />
+    <xacro:property name="r" value="${p['radius']}" />
+    <xacro:property name="m" value="${p['mass']}" />
+    <xacro:property name="l" value="${float(joints_props[p['length_joint']]['origin']['xyz'].split()[2])}" />
+    <!-- solid cylinder about its centre: Ixx=Iyy=m(3r^2+l^2)/12, Izz=m r^2/2 -->
+    <xacro:property name="ixx" value="${m * (3 * r * r + l * l) / 12.0}" />
+    <xacro:property name="izz" value="${m * r * r / 2.0}" />
+
+    <link name="${name}">
+      <visual>
+        <origin xyz="0 0 ${l / 2.0}" rpy="0 0 0" />
+        <geometry><cylinder radius="${r}" length="${l}" /></geometry>
+        <material name="${p['color']}" />
+      </visual>
+      <collision>
+        <origin xyz="0 0 ${l / 2.0}" rpy="0 0 0" />
+        <geometry><cylinder radius="${r}" length="${l}" /></geometry>
+      </collision>
+      <xacro:if value="${has_inertial}">
+        <inertial>
+          <origin xyz="0 0 ${l / 2.0}" rpy="0 0 0" />
+          <mass value="${m}" />
+          <inertia ixx="${ixx}" ixy="0" ixz="0" iyy="${ixx}" iyz="0" izz="${izz}" />
+        </inertial>
+      </xacro:if>
+    </link>
+  </xacro:macro>
+
+  <xacro:macro name="joint" params="name model_id:=^">
+    <xacro:property name="joints_props" value="${xacro.load_yaml('$(find simple_arm_description)/robots/' + model_id + '/joint.yaml')}" />
+    <xacro:property name="p" value="${joints_props[name]}" />
+    <xacro:property name="lim" value="${p['limit']}" />
+    <joint name="${name}" type="revolute">
+      <origin xyz="${p['origin']['xyz']}" rpy="${p['origin']['rpy']}" />
+      <parent link="${p['parent']}" />
+      <child link="${p['child']}" />
+      <axis xyz="${p['axis']['xyz']}" />
+      <limit lower="${lim['lower']}" upper="${lim['upper']}" effort="${lim['effort']}" velocity="${lim['velocity']}" />
+    </joint>
+  </xacro:macro>
+
+  <xacro:macro name="fixed_joint" params="name model_id:=^">
+    <xacro:property name="joints_props" value="${xacro.load_yaml('$(find simple_arm_description)/robots/' + model_id + '/joint.yaml')}" />
+    <xacro:property name="p" value="${joints_props[name]}" />
+    <joint name="${name}" type="fixed">
+      <origin xyz="${p['origin']['xyz']}" rpy="${p['origin']['rpy']}" />
+      <parent link="${p['parent']}" />
+      <child link="${p['child']}" />
+    </joint>
+  </xacro:macro>
+
+  <xacro:macro name="simple_arm" params="model_id">
+    <!-- root link without inertia: KDL (MoveIt) cannot handle a root link with inertia -->
+    <xacro:link name="base_link" has_inertial="false" />
+    <xacro:link name="link_1" />
+    <xacro:link name="link_2" />
+    <xacro:link name="link_3" />
+    <xacro:link name="link_4" />
+    <xacro:link name="link_5" />
+    <xacro:link name="link_6" />
+
+    <!-- Tool point: red marker, no mass, no collision -->
+    <link name="tool_tcp">
+      <visual>
+        <geometry><sphere radius="0.012" /></geometry>
+        <material name="red" />
+      </visual>
+    </link>
+
+    <xacro:joint name="joint_1" />
+    <xacro:joint name="joint_2" />
+    <xacro:joint name="joint_3" />
+    <xacro:joint name="joint_4" />
+    <xacro:joint name="joint_5" />
+    <xacro:joint name="joint_6" />
+    <xacro:fixed_joint name="tool_tcp_joint" />
+  </xacro:macro>
+</robot>

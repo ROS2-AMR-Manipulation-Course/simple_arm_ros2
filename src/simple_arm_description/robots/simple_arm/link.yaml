@@ -1,0 +1,40 @@
+# Source of truth for link look and mass (Lesson 1; inertia/collision refined in Lesson 3).
+# Each link is a cylinder along +z. Its LENGTH is not stored here: it is the z of the
+# child joint named in length_joint (joint.yaml), so a length lives in exactly one place.
+# mass values are TEACHING PLACEHOLDERS, not hardware data.
+# Company colors: yellow, black, white (tool point marker: red, defined in the xacro).
+base_link:
+  radius: 0.06
+  length_joint: joint_1
+  color: black
+  mass: 2.0        # PLACEHOLDER (unused: base_link is the root, no inertial)
+link_1:
+  radius: 0.045
+  length_joint: joint_2
+  color: yellow
+  mass: 1.0        # PLACEHOLDER
+link_2:
+  radius: 0.035
+  length_joint: joint_3
+  color: yellow
+  mass: 1.0        # PLACEHOLDER
+link_3:
+  radius: 0.030
+  length_joint: joint_4
+  color: white
+  mass: 0.8        # PLACEHOLDER
+link_4:
+  radius: 0.025
+  length_joint: joint_5
+  color: black
+  mass: 0.3        # PLACEHOLDER
+link_5:
+  radius: 0.025
+  length_joint: joint_6
+  color: yellow
+  mass: 0.3        # PLACEHOLDER
+link_6:
+  radius: 0.020
+  length_joint: tool_tcp_joint
+  color: white
+  mass: 0.2        # PLACEHOLDER
