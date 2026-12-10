@@ -8,6 +8,7 @@ import os
 import time
 import xml.etree.ElementTree as ET
 
+import numpy as np
 import rclpy
 from ament_index_python.packages import get_package_share_directory
 from geometry_msgs.msg import Pose
@@ -15,7 +16,7 @@ from moveit_msgs.action import MoveGroup
 from moveit_msgs.msg import (BoundingVolume, CollisionObject, Constraints, JointConstraint, MotionPlanRequest,
                              MoveItErrorCodes, OrientationConstraint, PlanningOptions, PlanningScene,
                              PositionConstraint, RobotState)
-from moveit_msgs.srv import ApplyPlanningScene, GetPositionFK, GetStateValidity
+from moveit_msgs.srv import ApplyPlanningScene, GetPositionFK, GetPositionIK, GetStateValidity
 from rclpy.action import ActionClient
 from rclpy.node import Node
 from sensor_msgs.msg import JointState
@@ -74,6 +75,7 @@ class Arm(Node):
         self.fk_cli = self.create_client(GetPositionFK, "/compute_fk")
         self.scene_cli = self.create_client(ApplyPlanningScene, "/apply_planning_scene")
         self.valid_cli = self.create_client(GetStateValidity, "/check_state_validity")
+        self.ik_cli = self.create_client(GetPositionIK, "/compute_ik")
 
     def wait(self, fut, timeout=60.0):
         t0 = time.time()
@@ -82,7 +84,7 @@ class Arm(Node):
         return fut.result() if fut.done() else None
 
     def ready(self):
-        return self.ac.wait_for_server(30.0) and self.fk_cli.wait_for_service(10.0) and self.scene_cli.wait_for_service(10.0) and self.valid_cli.wait_for_service(10.0)
+        return self.ac.wait_for_server(30.0) and self.fk_cli.wait_for_service(10.0) and self.scene_cli.wait_for_service(10.0) and self.valid_cli.wait_for_service(10.0) and self.ik_cli.wait_for_service(10.0)
 
     def fk(self, q):
         """Pose of tool_tcp in `world` for joint values q."""
@@ -153,6 +155,52 @@ class Arm(Node):
         c.orientation_constraints.append(oc)
         req.goal_constraints.append(c)
         return self._plan(req, start)
+
+    def ik(self, pose, seed, timeout=0.1):
+        """Inverse kinematics for tool_tcp (pose in `world`) starting from joint values `seed`, collisions ignored.
+        Returns (error_code, joint list or None, seconds the call took)."""
+        from geometry_msgs.msg import PoseStamped
+        req = GetPositionIK.Request()
+        req.ik_request.group_name = "arm"
+        req.ik_request.ik_link_name = TIP
+        req.ik_request.avoid_collisions = False
+        req.ik_request.timeout.sec = int(timeout)
+        req.ik_request.timeout.nanosec = int((timeout % 1) * 1e9)
+        req.ik_request.robot_state = RobotState(joint_state=JointState(name=JOINTS, position=[float(v) for v in seed]))
+        ps = PoseStamped()
+        ps.header.frame_id = "world"
+        ps.pose = pose
+        req.ik_request.pose_stamped = ps
+        t0 = time.time()
+        r = self.wait(self.ik_cli.call_async(req), 10)
+        dt = time.time() - t0
+        if r is None:
+            return -998, None, dt
+        if r.error_code.val != SUCCESS:
+            return r.error_code.val, None, dt
+        d = dict(zip(r.solution.joint_state.name, r.solution.joint_state.position))
+        return SUCCESS, [d[j] for j in JOINTS], dt
+
+    def jacobian(self, q, h=1e-5):
+        """Numeric 6x6 Jacobian of tool_tcp in `world` (rows: vx vy vz wx wy wz) from compute_fk by finite differences.
+        Units mix m/rad and rad/rad: use the singular values to compare poses, not their absolute size."""
+        def mat(o):
+            x, y, z, w = o.x, o.y, o.z, o.w
+            return np.array([[1 - 2 * (y * y + z * z), 2 * (x * y - z * w), 2 * (x * z + y * w)],
+                             [2 * (x * y + z * w), 1 - 2 * (x * x + z * z), 2 * (y * z - x * w)],
+                             [2 * (x * z - y * w), 2 * (y * z + x * w), 1 - 2 * (x * x + y * y)]])
+        p0 = self.fk(q)
+        r0 = mat(p0.orientation)
+        a0 = np.array([p0.position.x, p0.position.y, p0.position.z])
+        jac = np.zeros((6, 6))
+        for i in range(6):
+            qq = list(q)
+            qq[i] += h
+            p1 = self.fk(qq)
+            jac[:3, i] = (np.array([p1.position.x, p1.position.y, p1.position.z]) - a0) / h
+            dr = mat(p1.orientation) @ r0.T                     # small rotation in the world frame
+            jac[3:, i] = np.array([dr[2, 1] - dr[1, 2], dr[0, 2] - dr[2, 0], dr[1, 0] - dr[0, 1]]) / (2 * h)
+        return jac
 
     def count_invalid(self, points):
         """How many waypoints of a trajectory are in collision or out of limits in the CURRENT planning scene."""

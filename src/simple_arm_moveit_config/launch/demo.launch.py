@@ -14,5 +14,6 @@ def generate_launch_description():
         launch_arguments={"rviz": "false"}.items())], scoped=True)
     mg = IncludeLaunchDescription(
         PythonLaunchDescriptionSource(PathJoinSubstitution([FindPackageShare("simple_arm_moveit_config"), "launch", "move_group.launch.py"])),
-        launch_arguments={"use_sim_time": "false", "rviz": rviz}.items())
-    return LaunchDescription([DeclareLaunchArgument("rviz", default_value="true"), ctrl, mg])
+        launch_arguments={"use_sim_time": "false", "rviz": rviz, "kinematics": LaunchConfiguration("kinematics")}.items())
+    return LaunchDescription([DeclareLaunchArgument("rviz", default_value="true"),
+                              DeclareLaunchArgument("kinematics", default_value="kdl", choices=["kdl", "pick_ik"]), ctrl, mg])

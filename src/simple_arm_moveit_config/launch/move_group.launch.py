@@ -1,4 +1,4 @@
-"""MoveIt: move_group (+ optional RViz). The URDF is expanded with mode:=fake.
+"""MoveIt: move_group (+ optional RViz). The URDF is expanded with mode:=fake. kinematics:=kdl|pick_ik picks the IK solver.
 It never publishes /robot_description: robot_state_publisher (simple_arm_control) stays the only owner."""
 import os
 
@@ -13,11 +13,13 @@ from moveit_configs_utils import MoveItConfigsBuilder
 
 def _setup(context):
     use_sim_time = LaunchConfiguration("use_sim_time").perform(context).lower() == "true"
+    kin = LaunchConfiguration("kinematics").perform(context)          # kdl (default) | pick_ik
+    kin_file = "config/kinematics.yaml" if kin == "kdl" else f"config/kinematics_{kin}.yaml"
     xacro = os.path.join(get_package_share_directory("simple_arm_description"), "robots", "simple_arm.urdf.xacro")
     cfg = (MoveItConfigsBuilder("simple_arm", package_name="simple_arm_moveit_config")
            .robot_description(file_path=xacro, mappings={"mode": "fake"})
            .robot_description_semantic(file_path="config/simple_arm.srdf")
-           .robot_description_kinematics(file_path="config/kinematics.yaml")
+           .robot_description_kinematics(file_path=kin_file)
            .joint_limits(file_path="config/joint_limits.yaml")
            .trajectory_execution(file_path="config/moveit_controllers.yaml")
            .pilz_cartesian_limits(file_path="config/pilz_cartesian_limits.yaml")
@@ -39,5 +41,7 @@ def generate_launch_description():
     return LaunchDescription([
         DeclareLaunchArgument("use_sim_time", default_value="false"),
         DeclareLaunchArgument("rviz", default_value="true"),
+        DeclareLaunchArgument("kinematics", default_value="kdl", choices=["kdl", "pick_ik"],
+                              description="IK solver for group arm (Lesson 7)."),
         OpaqueFunction(function=_setup),
     ])

@@ -1,0 +1,15 @@
+# Alternative IK solver for Lesson 7: start with  ros2 launch simple_arm_moveit_config demo.launch.py kinematics:=pick_ik
+# pick_ik is a gradient/evolutionary solver. Teaching values, tune with the Lesson 7 comparison.
+arm:
+  kinematics_solver: pick_ik/PickIkPlugin
+  kinematics_solver_timeout: 0.05
+  kinematics_solver_attempts: 3
+  mode: global                      # `local` = gradient descent only, `global` = also evolutionary search
+  stop_optimization_on_valid_solution: true
+  position_scale: 1.0
+  rotation_scale: 0.5
+  position_threshold: 0.001         # m
+  orientation_threshold: 0.01       # rad
+  cost_threshold: 0.001
+  minimal_displacement_weight: 0.0
+  gd_step_size: 0.0001
