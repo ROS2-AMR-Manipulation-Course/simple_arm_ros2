@@ -2,7 +2,7 @@
 
 **Goal:** know the ways to give MoveIt a target, what the two planners do differently, what speed scaling does, and how an obstacle changes the plan.
 **Check (done when):** 5 named poses planned; an obstacle changes the plan. Plan only: the arm does not move.
-**Run it:** `ros2 launch simple_arm_moveit_config demo.launch.py rviz:=false`, then `ros2 run simple_arm_moveit_config check_planning.py` (expect `RESULT: PASS`). TESTED on the local PC (fake hardware, Jazzy): passed in 6 of 6 runs after the final change (earlier runs exposed the problems described below).
+**Run it:** `ros2 launch simple_arm_moveit_config demo.launch.py rviz:=false`, then `ros2 run simple_arm_moveit_config check_planning.py` (expect `RESULT: PASS`). TESTED on the local PC (fake hardware, Jazzy): passed in 2 of 2 runs of the final version (4 of 4 runs of the version before the Pilz adapter change; earlier runs exposed the problems described below).
 
 ## 1. Ways to give a target
 | Goal type | You give | MoveIt must |
