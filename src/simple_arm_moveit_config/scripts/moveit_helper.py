@@ -16,7 +16,8 @@ from moveit_msgs.action import MoveGroup
 from moveit_msgs.msg import (BoundingVolume, CollisionObject, Constraints, JointConstraint, MotionPlanRequest,
                              MoveItErrorCodes, OrientationConstraint, PlanningOptions, PlanningScene,
                              PositionConstraint, RobotState)
-from moveit_msgs.srv import ApplyPlanningScene, GetPositionFK, GetPositionIK, GetStateValidity
+from moveit_msgs.srv import (ApplyPlanningScene, GetCartesianPath, GetPositionFK, GetPositionIK,
+                             GetStateValidity)
 from rclpy.action import ActionClient
 from rclpy.node import Node
 from sensor_msgs.msg import JointState
@@ -27,6 +28,7 @@ TIP = "tool_tcp"
 SUCCESS = MoveItErrorCodes.SUCCESS
 OMPL = ("ompl", "RRTConnectkConfigDefault")
 PILZ_PTP = ("pilz_industrial_motion_planner", "PTP")
+PILZ_LIN = ("pilz_industrial_motion_planner", "LIN")
 
 
 def named_states():
@@ -62,6 +64,19 @@ def max_deviation(points, start, goal):
     return worst
 
 
+def line_deviation(positions, a, b):
+    """Largest distance (m) of any point from the straight segment a -> b."""
+    a, b = np.array(a), np.array(b)
+    d = b - a
+    n2 = float(d @ d)
+    worst = 0.0
+    for p in positions:
+        r = np.array(p) - a
+        t = 0.0 if n2 == 0 else max(0.0, min(1.0, float(r @ d) / n2))
+        worst = max(worst, float(np.linalg.norm(r - t * d)))
+    return worst
+
+
 def quat_angle(q1, q2):
     """Angle in rad between two orientations given as geometry_msgs Quaternion."""
     dot = abs(q1.x * q2.x + q1.y * q2.y + q1.z * q2.z + q1.w * q2.w)
@@ -76,6 +91,7 @@ class Arm(Node):
         self.scene_cli = self.create_client(ApplyPlanningScene, "/apply_planning_scene")
         self.valid_cli = self.create_client(GetStateValidity, "/check_state_validity")
         self.ik_cli = self.create_client(GetPositionIK, "/compute_ik")
+        self.cart_cli = self.create_client(GetCartesianPath, "/compute_cartesian_path")
 
     def wait(self, fut, timeout=60.0):
         t0 = time.time()
@@ -84,7 +100,7 @@ class Arm(Node):
         return fut.result() if fut.done() else None
 
     def ready(self):
-        return self.ac.wait_for_server(30.0) and self.fk_cli.wait_for_service(10.0) and self.scene_cli.wait_for_service(10.0) and self.valid_cli.wait_for_service(10.0) and self.ik_cli.wait_for_service(10.0)
+        return self.ac.wait_for_server(30.0) and self.fk_cli.wait_for_service(10.0) and self.scene_cli.wait_for_service(10.0) and self.valid_cli.wait_for_service(10.0) and self.ik_cli.wait_for_service(10.0) and self.cart_cli.wait_for_service(10.0)
 
     def fk(self, q):
         """Pose of tool_tcp in `world` for joint values q."""
@@ -201,6 +217,39 @@ class Arm(Node):
             dr = mat(p1.orientation) @ r0.T                     # small rotation in the world frame
             jac[3:, i] = np.array([dr[2, 1] - dr[1, 2], dr[0, 2] - dr[2, 0], dr[1, 0] - dr[0, 1]]) / (2 * h)
         return jac
+
+    def cartesian(self, start, waypoints, max_step=0.005, avoid_collisions=True, rev_jump=0.0, scale=0.2, max_speed=0.0):
+        """compute_cartesian_path for tool_tcp through `waypoints` (Pose list, frame world), starting at joints `start`.
+        rev_jump > 0 cuts the path before any joint jump bigger than that (rad), e.g. an IK branch flip.
+        Returns (fraction 0..1, trajectory points or None, error_code)."""
+        req = GetCartesianPath.Request()
+        req.header.frame_id = "world"
+        req.start_state = RobotState(joint_state=JointState(name=JOINTS, position=[float(v) for v in start]))
+        req.group_name = "arm"
+        req.link_name = TIP
+        req.waypoints = list(waypoints)
+        req.max_step = max_step
+        req.revolute_jump_threshold = rev_jump
+        req.avoid_collisions = avoid_collisions
+        req.max_velocity_scaling_factor = scale
+        req.max_acceleration_scaling_factor = scale
+        if max_speed > 0:
+            req.cartesian_speed_limited_link = TIP
+            req.max_cartesian_speed = max_speed
+        r = self.wait(self.cart_cli.call_async(req), 30)
+        if r is None:
+            return 0.0, None, -998
+        pts = r.solution.joint_trajectory.points
+        return r.fraction, (list(pts) if pts else None), r.error_code.val
+
+    def tool_path(self, points):
+        """Tool position (x, y, z) in world for every waypoint of a trajectory, plus the orientation quaternions."""
+        pos, ori = [], []
+        for p in points:
+            pose = self.fk(p.positions)
+            pos.append((pose.position.x, pose.position.y, pose.position.z))
+            ori.append(pose.orientation)
+        return pos, ori
 
     def count_invalid(self, points):
         """How many waypoints of a trajectory are in collision or out of limits in the CURRENT planning scene."""

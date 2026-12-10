@@ -11,10 +11,12 @@ ros2 run simple_arm_moveit_config check_moveit.py                   # expect ALL
 Group `arm` (`base_link` -> `tool_tcp`), 5 named states (`home`, `ready`, `left`, `right`, `forward`).
 
 Lesson 6: `ros2 run simple_arm_moveit_config check_planning.py` (same launch as above). Explained in `docs/PLANNING_BASICS.md`.
-Lesson 7: `ros2 run simple_arm_moveit_config check_ik.py` with `demo.launch.py rviz:=false [kinematics:=kdl|pick_ik]`. Explained in `docs/IK_AND_SINGULARITIES.md`. Regenerate the collision matrix after any model change (see the doc).
+Lesson 7: `ros2 run simple_arm_moveit_config check_ik.py` with `demo.launch.py rviz:=false [kinematics:=kdl|pick_ik]`. Explained in `docs/IK_AND_SINGULARITIES.md`.
+Lesson 8: `ros2 run simple_arm_moveit_config check_cartesian.py` (same launch, plans only). Explained in `docs/CARTESIAN_MOTION.md`. Regenerate the collision matrix after any model change (see the doc).
 
 ## Status
 - TESTED (local PC, fake hardware): build; `check_moveit.py` 13/13 (FK, OMPL, Pilz PTP, execute home<->ready, FK == TF, obstacle, joint_1 speed = joint.yaml); RViz MotionPlanning panel opens with group `arm`; collision matrix sampled (3000 states).
 - TESTED (Lesson 6): `check_planning.py` PASS 2/2 runs of the final version (4/4 before the Pilz adapter change): 5 named poses planned, pose goal within 0.8 mm, Pilz PTP straight line, scaling 0.1 is 4.9x slower than 1.0, obstacle: Pilz rejected, OMPL goes around (8-10 of 10 plans).
 - TESTED (Lesson 7): `check_ik.py` PASS with KDL and with pick_ik: `left` pose reached, 97-100/100 random reachable poses solved, 8 solutions for one pose, beyond-reach and wrong-orientation poses unsolvable, singular poses found by Jacobian rank (home 3, forward 2, joint_5 = 0: 1). Lessons 5-6 re-run PASS.
+- TESTED (Lesson 8): `check_cartesian.py` PASS (2 runs): 20 cm lines straight within 0.02 mm with service and Pilz LIN; fraction 0.825 / 0.475 reported with error_code SUCCESS for lines leaving the workspace; obstacle handled with avoid_collisions; Pilz LIN fails near the joint_1 axis at scaling 0.2 (placeholder acceleration limit). Lessons 5-7 re-run PASS.
 - UNVERIFIED: clicking Plan & Execute in the RViz panel; Gazebo (Lesson 11). Acceleration and Cartesian limits are PLACEHOLDERS.

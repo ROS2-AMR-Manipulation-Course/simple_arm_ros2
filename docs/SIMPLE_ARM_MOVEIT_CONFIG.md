@@ -2,7 +2,7 @@
 
 **Role:** MoveIt 2 configuration, launch files and the lesson scripts. It owns no robot model (that is `simple_arm_description`) and no controllers (`simple_arm_control`).
 **Type:** ament_cmake. **Template:** `irb1200_moveit_config` and `docs/MOVEIT_CONFIG.md` in irb1200_ws. **Depends on:** description, control.
-**Status:** Lessons 5-7 TESTED on the local PC (fake hardware, Jazzy). Lessons 8-10 PLANNED (table at the end).
+**Status:** Lessons 5-8 TESTED on the local PC (fake hardware, Jazzy). Lessons 9-10 PLANNED (table at the end).
 
 ## Idea
 `move_group` plans a path for the planning group `arm`, checks it for collisions, and hands it to the `joint_trajectory_controller` through the `FollowJointTrajectory` action (Lesson 4). The RViz MotionPlanning panel and our scripts both talk to `move_group` through the same action, `/move_action`.
@@ -32,6 +32,7 @@ simple_arm_moveit_config/
   scripts/moveit_helper.py                    shared helper: SRDF poses, FK, plan-only requests, metrics, obstacle box (Lessons 6+)
   scripts/check_planning.py                   Lesson 6 check (see PLANNING_BASICS.md)
   scripts/check_ik.py                         Lesson 7 check (see IK_AND_SINGULARITIES.md)
+  scripts/check_cartesian.py                  Lesson 8 check (see CARTESIAN_MOTION.md)
 ```
 
 ## Lesson 5: what was set up
@@ -94,7 +95,10 @@ See [PLANNING_BASICS.md](PLANNING_BASICS.md): 5 named poses planned, joint vs po
 ## Lesson 7: IK and singularities (TESTED)
 See [IK_AND_SINGULARITIES.md](IK_AND_SINGULARITIES.md): KDL vs pick_ik (`kinematics:=` launch argument), 8 solutions for one pose, an unreachable pose (beyond reach, and reachable point with the wrong tool direction), singular poses from the Jacobian. Check: `ros2 run simple_arm_moveit_config check_ik.py`.
 
-## Lessons 8-10 (PLANNED)
+## Lesson 8: Cartesian motion (TESTED)
+See [CARTESIAN_MOTION.md](CARTESIAN_MOTION.md): `compute_cartesian_path` vs Pilz LIN, 20 cm lines, fraction, obstacle, singularity. Check: `ros2 run simple_arm_moveit_config check_cartesian.py`.
+
+## Lessons 9-10 (PLANNED)
 | Lesson | Content |
 |---|---|
 | 8 Cartesian motion | `compute_cartesian_path`, Pilz LIN, 20 cm line, path fraction |
