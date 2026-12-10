@@ -1,0 +1,33 @@
+<?xml version="1.0"?>
+<robot xmlns:xacro="http://www.ros.org/wiki/xacro">
+  <!-- ros2_control block (Lesson 4). It tells controller_manager which joints exist and which
+       interfaces each one offers. Joint names and interfaces are the SAME in fake and sim, so the
+       controllers and MoveIt never change; only the hardware plugin does.
+         mode:=fake  mock_components/GenericSystem (a software copy of the command, no physics)
+         mode:=sim   gz_ros2_control (added in Lesson 11, not implemented yet: fails loudly)
+       Limits are NOT written here: ros2_control reads them from the <limit> tags in the URDF. -->
+  <xacro:macro name="simple_arm_ros2_control" params="mode">
+    <ros2_control name="simple_arm_system" type="system">
+      <hardware>
+        <xacro:if value="${mode == 'fake'}"><plugin>mock_components/GenericSystem</plugin></xacro:if>
+        <xacro:unless value="${mode == 'fake'}">
+          <!-- deliberately undefined macro: xacro stops with this name in the error message -->
+          <xacro:ERROR_only_mode_fake_exists_until_Lesson_11 />
+        </xacro:unless>
+      </hardware>
+      <xacro:macro name="jt" params="name">
+        <joint name="${name}">
+          <command_interface name="position" />
+          <state_interface name="position"><param name="initial_value">0.0</param></state_interface>
+          <state_interface name="velocity"><param name="initial_value">0.0</param></state_interface>
+        </joint>
+      </xacro:macro>
+      <xacro:jt name="joint_1" />
+      <xacro:jt name="joint_2" />
+      <xacro:jt name="joint_3" />
+      <xacro:jt name="joint_4" />
+      <xacro:jt name="joint_5" />
+      <xacro:jt name="joint_6" />
+    </ros2_control>
+  </xacro:macro>
+</robot>

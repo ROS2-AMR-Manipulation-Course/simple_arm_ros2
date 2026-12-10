@@ -1,0 +1,28 @@
+# Fake hardware (mock_components). Controller names and the action stay the same in sim and hardware.
+controller_manager:
+  ros__parameters:
+    update_rate: 100                 # Hz, control loop
+    enforce_command_limits: true     # URDF <limit> is NOT enforced unless this is true (controller_manager parameter)
+    joint_state_broadcaster:
+      type: joint_state_broadcaster/JointStateBroadcaster
+    joint_trajectory_controller:
+      type: joint_trajectory_controller/JointTrajectoryController
+
+joint_trajectory_controller:
+  ros__parameters:
+    joints: [joint_1, joint_2, joint_3, joint_4, joint_5, joint_6]
+    command_interfaces: [position]
+    state_interfaces: [position, velocity]
+    state_publish_rate: 50.0
+    action_monitor_rate: 20.0
+    allow_partial_joints_goal: false
+    open_loop_control: false
+    constraints:                     # without these a goal can report SUCCEEDED when it was not reached
+      stopped_velocity_tolerance: 0.05   # rad/s, "stopped" at the end
+      goal_time: 1.0                     # s, extra time allowed after the last point
+      joint_1: {trajectory: 0.2, goal: 0.01}   # rad: path tolerance, goal tolerance
+      joint_2: {trajectory: 0.2, goal: 0.01}
+      joint_3: {trajectory: 0.2, goal: 0.01}
+      joint_4: {trajectory: 0.2, goal: 0.01}
+      joint_5: {trajectory: 0.2, goal: 0.01}
+      joint_6: {trajectory: 0.2, goal: 0.01}

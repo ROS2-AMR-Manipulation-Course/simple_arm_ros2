@@ -8,6 +8,9 @@ Xacro model of the simple 6-DOF teaching arm (Lessons 1-3). Template: `rb3_descr
 - `robots/simple_arm.xacro`: generic `link` / `joint` macros. `robots/simple_arm.urdf.xacro`: top-level model.
 - Masses, efforts and velocities are PLACEHOLDERS, not hardware data.
 
+## Lesson 4: ros2_control block
+`robots/simple_arm.ros2_control.xacro` (mock_components, joints joint_1..6). Used by `simple_arm_control`; see `docs/SIMPLE_ARM_CONTROL.md`.
+
 ## Lesson 3: physical properties
 ```bash
 ros2 run simple_arm_description check_model.py   # load (xacro, check_urdf, gz sdf -k), inertia, limits, gravity torque

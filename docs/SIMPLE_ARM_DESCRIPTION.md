@@ -67,7 +67,9 @@ ros2 launch simple_arm_description fk_check.launch.py
 ## Lesson 3: physical properties
 `robots/inertia.xacro` (cylinder, box, sphere inertia macros), `dynamics` in `joint.yaml`, massless root `world` + `world_joint`, `scripts/check_model.py`. Explained in [PHYSICAL_PROPERTIES.md](PHYSICAL_PROPERTIES.md). TESTED on the local PC: `ros2 run simple_arm_description check_model.py` -> PASS.
 
+## Lesson 4: ros2_control block
+`robots/simple_arm.ros2_control.xacro` adds the `<ros2_control>` block (`mock_components/GenericSystem`, joints `joint_1..6`, position command, position + velocity state). Selected with xacro argument `mode` (default `fake`; other values stop with an error until Lesson 11). Used by [SIMPLE_ARM_CONTROL.md](SIMPLE_ARM_CONTROL.md). `display.launch.py` and RViz ignore the block. TESTED: `check_model.py` and `check_urdf` still pass with it.
+
 ## Known limits
 - Joint sliders and joint limits not yet exercised (UNVERIFIED). Gazebo look UNVERIFIED.
 - Inertia and collision are one cylinder per link (a deliberate simplification, see PHYSICAL_PROPERTIES.md).
-- No `ros2_control` block yet: it is added with `simple_arm_control` (Lesson 4).

@@ -1,5 +1,11 @@
 <?xml version="1.0"?>
 <robot xmlns:xacro="http://www.ros.org/wiki/xacro" name="simple_arm">
   <xacro:include filename="$(find simple_arm_description)/robots/simple_arm.xacro" />
+  <xacro:include filename="$(find simple_arm_description)/robots/simple_arm.ros2_control.xacro" />
+
+  <!-- mode: fake (mock_components). sim comes in Lesson 11. -->
+  <xacro:arg name="mode" default="fake" />
+
   <xacro:simple_arm model_id="simple_arm" />
+  <xacro:simple_arm_ros2_control mode="$(arg mode)" />
 </robot>
