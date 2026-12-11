@@ -47,6 +47,8 @@ Rule of thumb for this arm: the **wrist centre** (the joint_5 origin) sits 0.07 
 | (0.30, 0, 0.65), tool pointing forward | 0.550 m | solved |
 | (0.30, 0, 0.65), tool pointing **down** | 0.644 m > 0.60 | no solution: same point, wrong orientation |
 
+**Correction found in Lesson 10:** this rule is *necessary, not sufficient*. The wrist centre must lie between an inner and an outer radius from joint_2 (outer = upper arm + forearm + joint_4 -> joint_5; inner = the closest the elbow allows at its joint_3 limit, 0.30 m for this design), AND the joint limits must still allow the wrist to point the tool. For the starting design, (0.30, 0, 0.65) pointing down failed because the wrist centre was 0.644 m away, beyond the 0.60 m reach. After lengthening the arm (reach 0.70 m), the same pose was inside the reach and IK still failed: solving the arm geometry by hand shows joint_5 would need 129 deg (or 175 deg for the other elbow), but its limit is 120 deg. The check now derives its test points from `joint.yaml`; see [CUSTOMIZE.md](CUSTOMIZE.md).
+
 `check_ik.py --map` prints a reachability map for a tool pointing down (about 2 minutes). Observed: nothing above z = 0.50 m, a main region x = 0.15-0.65 m, and some pockets behind the base at z = 0.40-0.50 m (reached by leaning joint_2 backwards; I did not analyse these further). IK ignores collisions, so low points near or below the floor appear reachable.
 
 ## 5. Singularities

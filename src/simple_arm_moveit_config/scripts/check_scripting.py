@@ -15,11 +15,11 @@ import sys
 import time
 
 import rclpy
-from moveit_helper import JOINTS, Arm, named_states
+from moveit_helper import JOINTS, Arm, design, named_states
 from sensor_msgs.msg import JointState
 
 A, B = (0.30, -0.15, 0.30), (0.30, 0.15, 0.30)     # must equal POSES in go_a_b_home.py
-HOME = (0.0, 0.0, 0.82)
+HOME = (0.0, 0.0, design()['home_z'])      # zero-pose tool height from joint.yaml (0.82 m for the starting design)
 CYCLES = 3
 fails = []
 

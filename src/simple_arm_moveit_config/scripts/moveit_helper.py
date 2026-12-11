@@ -42,6 +42,28 @@ def named_states():
     return out
 
 
+def design():
+    """Numbers derived from joint.yaml (single source of truth), so checks keep working after Lesson 10 changes.
+    shoulder_z: joint_2 height. l2/l3: upper arm / forearm incl. joint_4 -> joint_5 (the wrist centre is joint_5's origin).
+    reach: largest distance joint_2 -> wrist centre. r_in: smallest one (elbow at its limit, joint_3 upper).
+    wc_len: wrist centre -> tool point along the tool axis. home_z: tool height at the zero pose. lim: joint limits (rad)."""
+    import yaml
+    path = os.path.join(get_package_share_directory("simple_arm_description"), "robots", "simple_arm", "joint.yaml")
+    with open(path) as f:
+        jy = yaml.safe_load(f)
+
+    def z(name):
+        return float(jy[name]["origin"]["xyz"].split()[2])
+
+    l2, l3 = z("joint_3"), z("joint_4") + z("joint_5")
+    q3 = float(jy["joint_3"]["limit"]["upper"])
+    return {"shoulder_z": z("joint_1") + z("joint_2"), "l2": l2, "l3": l3, "reach": l2 + l3,
+            "r_in": math.sqrt(l2 ** 2 + l3 ** 2 - 2 * l2 * l3 * math.cos(math.pi - q3)),
+            "wc_len": z("joint_6") + z("tool_tcp_joint"),
+            "home_z": sum(z(n) for n in ("joint_1", "joint_2", "joint_3", "joint_4", "joint_5", "joint_6", "tool_tcp_joint")),
+            "lim": [float(jy[j]["limit"]["upper"]) for j in JOINTS]}
+
+
 def path_length(points):
     """Sum of joint-space distances between consecutive waypoints (rad)."""
     return sum(math.dist(a.positions, b.positions) for a, b in zip(points, points[1:]))

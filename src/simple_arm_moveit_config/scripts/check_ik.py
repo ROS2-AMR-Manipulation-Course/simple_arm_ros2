@@ -22,7 +22,7 @@ import rclpy
 import yaml
 from ament_index_python.packages import get_package_share_directory
 from geometry_msgs.msg import Pose
-from moveit_helper import JOINTS, SUCCESS, Arm, named_states, quat_angle
+from moveit_helper import JOINTS, SUCCESS, Arm, design, named_states, quat_angle
 
 POS_TOL = 0.0015       # m   (pick_ik stops at its own 1 mm threshold)
 ANG_TOL = 0.02         # rad
@@ -138,13 +138,29 @@ def main():
         return False
 
     far = make_pose(0.9, 0.0, 0.5, forward)
+    r_in = design()["r_in"]
     print(f"  wrist centre must be within {reach:.2f} m of joint_2 (upper arm + forearm + joint_4 -> joint_5 offset)")
     d = wrist_centre_dist(0.9, 0.5, (1, 0))
     check(not any_ok(far), f"(0.90, 0, 0.50) is beyond the reach (wrist centre {d:.3f} m > {reach:.2f}): no IK solution in 20 tries")
-    d_f, d_d = wrist_centre_dist(0.30, 0.65, (1, 0)), wrist_centre_dist(0.30, 0.65, (0, -1))
-    check(any_ok(make_pose(0.30, 0.0, 0.65, forward)), f"(0.30, 0, 0.65) with the tool pointing forward is reachable (wrist centre {d_f:.3f} m)")
-    check(not any_ok(make_pose(0.30, 0.0, 0.65, down)),
-          f"the SAME point with the tool pointing down is not (wrist centre {d_d:.3f} m > {reach:.2f}): position reachable, orientation not")
+    # Test point derived from the design (it moves when the link lengths change): same x, a height where the wrist centre is
+    # at least 3 cm INSIDE the reach for a forward tool and at least 3 cm OUTSIDE it for a downward tool.
+    zs = [0.20 + 0.005 * i for i in range(200)]
+    good = [z for z in zs if wrist_centre_dist(0.30, z, (1, 0)) <= reach - 0.03 and wrist_centre_dist(0.30, z, (0, -1)) >= reach + 0.03]
+    check(bool(good), "design has a height where forward is inside the reach and down is outside (needed for this test)")
+    if good:
+        zt = good[len(good) // 2]
+        d_f, d_d = wrist_centre_dist(0.30, zt, (1, 0)), wrist_centre_dist(0.30, zt, (0, -1))
+        check(any_ok(make_pose(0.30, 0.0, zt, forward)), f"(0.30, 0, {zt:.3f}) with the tool pointing forward is reachable (wrist centre {d_f:.3f} m <= {reach:.2f})")
+        check(not any_ok(make_pose(0.30, 0.0, zt, down)),
+              f"the SAME point with the tool pointing down is not (wrist centre {d_d:.3f} m > {reach:.2f}): position reachable, orientation not")
+    # The distance rule is necessary, NOT sufficient: joint limits can also make a pose unreachable (informational, Lesson 10).
+    d_old = wrist_centre_dist(0.30, 0.65, (0, -1))
+    ok_old = any_ok(make_pose(0.30, 0.0, 0.65, down))
+    print(f"  info: (0.30, 0, 0.65) pointing down: wrist centre {d_old:.3f} m, reach {reach:.2f} m -> IK {'solves it' if ok_old else 'fails'}"
+          + (" (inside the reach but unsolvable: a joint limit, e.g. joint_5 +-120 deg, is the cause)" if (d_old < reach and not ok_old) else ""))
+    # Too close is unreachable too: the elbow limit keeps the wrist centre at least r_in from joint_2.
+    near = make_pose(0.6 * r_in + wc_len, 0.0, shoulder_z, forward)
+    check(not any_ok(near), f"a wrist centre {0.6 * r_in:.2f} m from joint_2 is unreachable: closer than the elbow limit allows (r_in = {r_in:.3f} m)")
     code, _, _ = arm.ik(far, [0.0] * 6, 0.05)[:3]
     print(f"  error code returned for the unreachable pose: {code} (MoveItErrorCodes NO_IK_SOLUTION = -31)")
 
