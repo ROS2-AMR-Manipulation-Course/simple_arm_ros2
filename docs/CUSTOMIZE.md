@@ -1,12 +1,12 @@
 # Lesson 10 — Customize the arm: change link lengths and re-check everything
 
 **Goal:** change the design in ONE place (`joint.yaml`, plus `link.yaml` for shapes), then show that nothing silently broke.
-**Check (done when):** the collision matrix is regenerated and all checks (Lessons 1-9) pass for the new design.
+**Check (done when):** the collision matrix is regenerated and all checks (Lessons 1-9, and 11 once it exists) pass for the new design.
 ```bash
 source /opt/ros/jazzy/setup.bash && source ~/work_ros2/simple_arm_ws/install/setup.bash
 # 1. edit src/simple_arm_description/robots/simple_arm/joint.yaml  (lengths = z of the child joint origin)
 bash src/simple_arm_moveit_config/scripts/regenerate_matrix.sh      # 2. new collision matrix (about 2 min), old one kept as .srdf.bak
-bash src/simple_arm_moveit_config/scripts/run_all_checks.sh --build  # 3. every check, one summary table (about 10 min, the arm moves)
+bash src/simple_arm_moveit_config/scripts/run_all_checks.sh --build  # 3. every check, one summary table (about 12 min, the arm moves; since Lesson 11 it also starts Gazebo)
 ```
 Tip: run these in their own ROS domain if another ROS system runs on the PC (`ROS_DOMAIN_ID=77 bash ...`); otherwise their TF and joint states mix with ours.
 
