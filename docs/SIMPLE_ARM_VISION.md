@@ -10,6 +10,8 @@ launch/vision.launch.py            starts the detector (args: add_to_scene, use_
 simple_arm_vision/aruco_detector.py   the node
 simple_arm_vision/geometry.py         quaternion, ray-plane helpers (numpy only)
 simple_arm_vision/check_vision.py     Lesson 12 check (moves the cube in Gazebo, restores it)
+simple_arm_vision/pick_cube.py        Lesson 13 (optional): pick and place from the camera pose (see PICK_AND_PLACE.md)
+simple_arm_vision/check_pick.py       Lesson 13 check: 10 random runs + empty-grasp test
 ```
 ## Interfaces
 In: `/camera/image_raw` + `/camera/camera_info` (sensor-data QoS), TF `camera_optical_frame` to `base_link`. Out: `/vision/cube_pose`, `/vision/cube_pose_pnp`, `/vision/debug_image`; planning scene object `cube` via `/apply_planning_scene`.

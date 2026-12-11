@@ -16,3 +16,11 @@ Topics: `/vision/cube_pose`, `/vision/cube_pose_pnp`, `/vision/debug_image`. Set
 - TESTED (local PC, Gazebo Sim 8.15 headless): check_vision PASS in 3 of 3 runs: position error 0.7 mm (limit 10 mm), yaw 0.08 deg, 3 moved and turned cubes 0.6-0.9 mm, planning scene box added, removed when the marker is hidden, returns when visible; negative test (no height prior) FAILS at 14.9 mm.
 - Height is ASSUMED from the table height (use_height_prior); the pure marker-size pose is 14.5 mm too low in z.
 - UNVERIFIED: real camera and calibration, partly hidden or tilted marker, arm in the way, attaching the cube on grasp.
+
+## Lesson 13 (optional): pick and place
+```bash
+ros2 launch simple_arm_sim sim.launch.py headless:=true gripper:=true     # + move_group + vision.launch.py as above
+ros2 run simple_arm_vision pick_cube            # one pick and place from the camera pose (the arm moves), RESULT: PASS
+ros2 run simple_arm_vision check_pick           # 10 runs from random cube places + empty-grasp test (moves the cube)
+```
+Details: `docs/PICK_AND_PLACE.md`. The detector's `add_to_scene` parameter can be switched at run time (the pick script does it).

@@ -22,7 +22,7 @@ TF: base_link -> link_1 ... link_6 -> tool_tcp                 simple_arm_descri
 ```
 Rule: controller names and the `FollowJointTrajectory` action stay identical in fake and sim, so MoveIt never changes.
 
-Worksheets: [FK_WORKSHEET.md](FK_WORKSHEET.md) (Lesson 2), [PHYSICAL_PROPERTIES.md](PHYSICAL_PROPERTIES.md) (Lesson 3), [PLANNING_BASICS.md](PLANNING_BASICS.md) (Lesson 6), [IK_AND_SINGULARITIES.md](IK_AND_SINGULARITIES.md) (Lesson 7), [CARTESIAN_MOTION.md](CARTESIAN_MOTION.md) (Lesson 8), [SCRIPTING.md](SCRIPTING.md) (Lesson 9), [CUSTOMIZE.md](CUSTOMIZE.md) (Lesson 10), [GAZEBO_AND_CAMERA.md](GAZEBO_AND_CAMERA.md) (Lesson 11), [VISION_ARUCO.md](VISION_ARUCO.md) (Lesson 12), [GRIPPER_PLACEHOLDER.md](GRIPPER_PLACEHOLDER.md) (optional two-finger gripper: fake + Gazebo grasp, Lesson 13 preview).
+Worksheets: [FK_WORKSHEET.md](FK_WORKSHEET.md) (Lesson 2), [PHYSICAL_PROPERTIES.md](PHYSICAL_PROPERTIES.md) (Lesson 3), [PLANNING_BASICS.md](PLANNING_BASICS.md) (Lesson 6), [IK_AND_SINGULARITIES.md](IK_AND_SINGULARITIES.md) (Lesson 7), [CARTESIAN_MOTION.md](CARTESIAN_MOTION.md) (Lesson 8), [SCRIPTING.md](SCRIPTING.md) (Lesson 9), [CUSTOMIZE.md](CUSTOMIZE.md) (Lesson 10), [GAZEBO_AND_CAMERA.md](GAZEBO_AND_CAMERA.md) (Lesson 11), [VISION_ARUCO.md](VISION_ARUCO.md) (Lesson 12), [PICK_AND_PLACE.md](PICK_AND_PLACE.md) (Lesson 13, optional), [GRIPPER_PLACEHOLDER.md](GRIPPER_PLACEHOLDER.md) (optional two-finger gripper: fake + Gazebo grasp, Lesson 13 preview).
 
 ## Conventions
 - ROS 2 Jazzy, Gazebo Harmonic, Ubuntu 24.04. Simulation only.

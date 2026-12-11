@@ -22,6 +22,8 @@ setup(
         "console_scripts": [
             "aruco_detector = simple_arm_vision.aruco_detector:main",
             "check_vision = simple_arm_vision.check_vision:main",
+            "pick_cube = simple_arm_vision.pick_cube:main",
+            "check_pick = simple_arm_vision.check_pick:main",
         ],
     },
 )

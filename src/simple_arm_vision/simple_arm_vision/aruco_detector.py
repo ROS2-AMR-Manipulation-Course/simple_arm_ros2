@@ -45,7 +45,6 @@ class ArucoDetector(Node):
         self.support_z = float(p("support_z").value)
         self.prior = bool(p("use_height_prior").value)
         self.yaw_off = float(p("marker_yaw_offset").value)
-        self.to_scene = bool(p("add_to_scene").value)
         self.obj_id = p("scene_object_id").value
         self.upd_dist = float(p("scene_update_distance").value)
         self.lost_timeout = float(p("lost_timeout").value)
@@ -69,7 +68,7 @@ class ArucoDetector(Node):
         self.last_seen = None
         self.create_timer(0.5, self.on_timer)
         self.get_logger().info(f"aruco_detector: marker id {self.marker_id} {self.L * 1000:.1f} mm, poses in {self.target}, "
-                               f"height prior {'ON' if self.prior else 'OFF'}, planning scene {'ON' if self.to_scene else 'OFF'}")
+                               f"height prior {'ON' if self.prior else 'OFF'}, planning scene {'ON' if self.scene_enabled() else 'OFF'}")
 
     def on_info(self, m):
         self.K = np.array(m.k, dtype=float).reshape(3, 3)
@@ -141,8 +140,15 @@ class ArucoDetector(Node):
         return out
 
     # ---- MoveIt planning scene -------------------------------------------------------------------------------------
+    def scene_enabled(self):
+        """add_to_scene can be switched at run time (ros2 param set): the pick script turns it off while the cube is carried."""
+        return bool(self.get_parameter("add_to_scene").value)
+
     def update_scene(self, pose):
-        if not self.to_scene or self.sending:
+        if not self.scene_enabled():
+            self.in_scene = None          # when it is switched on again the cube is sent anew
+            return
+        if self.sending:
             return
         yaw = 2 * math.atan2(pose.orientation.z, pose.orientation.w)
         key = (pose.position.x, pose.position.y, yaw)
@@ -170,7 +176,7 @@ class ArucoDetector(Node):
         return True
 
     def on_timer(self):
-        if self.in_scene is None or self.last_seen is None or self.sending:
+        if not self.scene_enabled() or self.in_scene is None or self.last_seen is None or self.sending:
             return
         if (self.get_clock().now() - self.last_seen).nanoseconds * 1e-9 > self.lost_timeout:
             obj = CollisionObject()

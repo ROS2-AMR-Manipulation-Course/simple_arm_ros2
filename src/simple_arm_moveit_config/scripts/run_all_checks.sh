@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Lesson 10: run EVERY lesson check in order (1-9, 11, 12) and print one summary table. The arm moves in steps 9.
+# Lesson 10: run EVERY lesson check in order (1-9, 11, 12, 13) and print one summary table. The arm moves in steps 9.
 #   bash run_all_checks.sh [--build]        --build first rebuilds the five packages (symlink install)
 # Each step starts what it needs (fake hardware, move_group, Gazebo), runs the check, stops what it started (by PID / process group).
 # Logs: a new directory, printed at the end. Exit code 0 only if all steps pass.
@@ -84,6 +84,18 @@ sleep 14
 ros2 launch simple_arm_vision vision.launch.py > "$LOG/12_vision.log" 2>&1 & PID_VIS=$!
 sleep 6
 ros2 run simple_arm_vision check_vision > "$LOG/12_check_vision.log" 2>&1;               record "L12 vision, ArUco cube (check_vision)" "$LOG/12_check_vision.log" "RESULT: PASS"
+stop $PID_VIS
+stop $PID_MG
+stop $PID_SIM
+
+# L13 pick and place: sim with gripper + move_group + vision + check_pick (PICK_RUNS=N random runs, default 10; moves the arm and the cube)
+ros2 launch simple_arm_sim sim.launch.py headless:=true gripper:=true > "$LOG/13_sim.log" 2>&1 & PID_SIM=$!
+sleep 30
+ros2 launch simple_arm_moveit_config move_group.launch.py rviz:=false use_sim_time:=true > "$LOG/13_mg.log" 2>&1 & PID_MG=$!
+sleep 14
+ros2 launch simple_arm_vision vision.launch.py > "$LOG/13_vision.log" 2>&1 & PID_VIS=$!
+sleep 6
+ros2 run simple_arm_vision check_pick --runs "${PICK_RUNS:-10}" > "$LOG/13_check_pick.log" 2>&1;   record "L13 pick and place (check_pick)" "$LOG/13_check_pick.log" "RESULT: PASS"
 stop $PID_VIS
 stop $PID_MG
 stop $PID_SIM
