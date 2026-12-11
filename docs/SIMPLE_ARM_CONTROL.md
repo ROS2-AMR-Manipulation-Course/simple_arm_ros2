@@ -19,6 +19,7 @@ simple_arm_control/
   config/controllers_fake.yaml   controller_manager + controller parameters
   launch/fake.launch.py          robot_state_publisher, ros2_control_node, 2 spawners, RViz (optional)
   scripts/check_control.py       Lesson 4 check
+  scripts/check_gripper.py       optional gripper check (fake.launch.py gripper:=true), see GRIPPER_PLACEHOLDER.md
 simple_arm_description/robots/simple_arm.ros2_control.xacro   <ros2_control> block, joint_1..6
 ```
 

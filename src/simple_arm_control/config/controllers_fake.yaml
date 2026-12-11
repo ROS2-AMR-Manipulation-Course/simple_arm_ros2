@@ -7,6 +7,8 @@ controller_manager:
       type: joint_state_broadcaster/JointStateBroadcaster
     joint_trajectory_controller:
       type: joint_trajectory_controller/JointTrajectoryController
+    gripper_controller:              # OPTIONAL: only spawned with gripper:=true (needs the finger joints in the URDF)
+      type: parallel_gripper_action_controller/GripperActionController
 
 joint_trajectory_controller:
   ros__parameters:
@@ -26,3 +28,11 @@ joint_trajectory_controller:
       joint_4: {trajectory: 0.2, goal: 0.01}
       joint_5: {trajectory: 0.2, goal: 0.01}
       joint_6: {trajectory: 0.2, goal: 0.01}
+
+gripper_controller:                  # action: /gripper_controller/gripper_cmd (control_msgs/action/ParallelGripperCommand)
+  ros__parameters:
+    joint: finger_left_joint         # the commanded finger; finger_right_joint mimics it (<mimic> in the URDF)
+    goal_tolerance: 0.002            # m, PLACEHOLDER: "reached" when within this of the commanded opening
+    allow_stalling: true             # a finger blocked by an object counts as done (grasping), not as a failure
+    stall_velocity_threshold: 0.001  # m/s, PLACEHOLDER
+    stall_timeout: 0.5               # s, PLACEHOLDER

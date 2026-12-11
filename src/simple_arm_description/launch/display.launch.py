@@ -17,13 +17,16 @@ def generate_launch_description():
         [FindPackageShare("simple_arm_description"), "robots", "simple_arm.urdf.xacro"]
     )
     robot_description = ParameterValue(
-        Command([FindExecutable(name="xacro"), " ", model_path]), value_type=str
+        Command([FindExecutable(name="xacro"), " ", model_path, " gripper:=", LaunchConfiguration("gripper")]),
+        value_type=str
     )
 
     return LaunchDescription(
         [
             DeclareLaunchArgument("gui", default_value="true", choices=["true", "false"],
                                   description="Show joint_state_publisher_gui sliders."),
+            DeclareLaunchArgument("gripper", default_value="false", choices=["true", "false"],
+                                  description="Add the optional placeholder gripper."),
             DeclareLaunchArgument("rviz", default_value="true", choices=["true", "false"],
                                   description="Start RViz."),
             DeclareLaunchArgument(

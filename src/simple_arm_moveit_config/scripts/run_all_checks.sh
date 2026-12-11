@@ -42,6 +42,13 @@ sleep 10
 ros2 run simple_arm_control check_control.py > "$LOG/4_control.log" 2>&1;              record "L4 ros2_control (check_control)" "$LOG/4_control.log" "RESULT: PASS"
 stop $PID
 
+# optional gripper (placeholder): model with --gripper, then controller + mimic finger on fake hardware
+ros2 run simple_arm_description check_model.py --gripper > "$LOG/g_model.log" 2>&1;    record "Gripper model (check_model --gripper)" "$LOG/g_model.log" "RESULT: PASS"
+ros2 launch simple_arm_control fake.launch.py rviz:=false gripper:=true > "$LOG/g_fake.log" 2>&1 & PID=$!
+sleep 10
+ros2 run simple_arm_control check_gripper.py > "$LOG/g_gripper.log" 2>&1;              record "Gripper controller (check_gripper)" "$LOG/g_gripper.log" "RESULT: PASS"
+stop $PID
+
 # L5-L9 MoveIt (one demo for all)
 ros2 launch simple_arm_moveit_config demo.launch.py rviz:=false > "$LOG/demo.log" 2>&1 & PID=$!
 sleep 14

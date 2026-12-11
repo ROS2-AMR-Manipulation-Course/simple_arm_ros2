@@ -63,3 +63,38 @@ tool_tcp_joint:  # fixed: joint_6 -> tool point on the flange face
   parent: link_6
   child: tool_tcp
   origin: {xyz: "0 0 0.02", rpy: "0 0 0"}
+
+# ---- OPTIONAL placeholder gripper (xacro arg gripper:=true; default false, the arm alone is unchanged) ----
+# Two parallel fingers on the flange. finger_left_joint is the commanded one, finger_right_joint mimics it (same
+# opening, opposite direction), so the gripper_controller drives ONE joint. Position = opening of EACH finger
+# from the closed pose (0 = fingers touch, 0.03 = 6 cm gap between the finger faces). Mounted on the flange face,
+# so the arm's tool_tcp (flange face, 0.82 m at zero pose) is NOT moved; gripper_tcp is the point between the fingertips.
+# effort/velocity/dynamics are TEACHING PLACEHOLDERS, not hardware data.
+gripper_mount_joint:  # fixed: flange face -> gripper_base
+  type: fixed
+  parent: link_6
+  child: gripper_base
+  origin: {xyz: "0 0 0.02", rpy: "0 0 0"}
+
+finger_left_joint:  # prismatic along +y, commanded
+  parent: gripper_base
+  child: finger_left
+  origin: {xyz: "0 0 0.03", rpy: "0 0 0"}
+  axis: {xyz: "0 1 0"}
+  limit: {lower: 0.0, upper: 0.03, effort: 20.0, velocity: 0.10}   # m, N, m/s: PLACEHOLDER effort/velocity
+  dynamics: {damping: 2.0, friction: 0.5}   # PLACEHOLDER
+
+finger_right_joint:  # prismatic along -y, mimics finger_left_joint (multiplier 1)
+  parent: gripper_base
+  child: finger_right
+  origin: {xyz: "0 0 0.03", rpy: "0 0 0"}
+  axis: {xyz: "0 -1 0"}
+  limit: {lower: 0.0, upper: 0.03, effort: 20.0, velocity: 0.10}   # PLACEHOLDER
+  dynamics: {damping: 2.0, friction: 0.5}   # PLACEHOLDER
+  mimic: {joint: finger_left_joint, multiplier: 1.0, offset: 0.0}
+
+gripper_tcp_joint:  # fixed: gripper_base -> point between the fingertips (0.03 base + 0.04 finger - 0.005 inset)
+  type: fixed
+  parent: gripper_base
+  child: gripper_tcp
+  origin: {xyz: "0 0 0.065", rpy: "0 0 0"}

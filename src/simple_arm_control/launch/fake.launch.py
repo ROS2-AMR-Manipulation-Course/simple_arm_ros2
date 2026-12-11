@@ -17,19 +17,24 @@ def generate_launch_description():
 
     robot_description = ParameterValue(
         Command([FindExecutable(name="xacro"), " ",
-                 PathJoinSubstitution([desc, "robots", "simple_arm.urdf.xacro"]), " mode:=fake"]),
+                 PathJoinSubstitution([desc, "robots", "simple_arm.urdf.xacro"]), " mode:=fake gripper:=",
+                 LaunchConfiguration("gripper")]),
         value_type=str)
     controllers = PathJoinSubstitution([ctrl, "config", "controllers_fake.yaml"])
 
     return LaunchDescription([
         DeclareLaunchArgument("rviz", default_value="true", choices=["true", "false"],
                               description="Start RViz."),
+        DeclareLaunchArgument("gripper", default_value="false", choices=["true", "false"],
+                              description="Add the placeholder gripper and start gripper_controller."),
         Node(package="robot_state_publisher", executable="robot_state_publisher",
              parameters=[{"robot_description": robot_description}]),
         Node(package="controller_manager", executable="ros2_control_node", output="screen",
              parameters=[{"robot_description": robot_description}, controllers]),
         Node(package="controller_manager", executable="spawner", arguments=["joint_state_broadcaster"]),
         Node(package="controller_manager", executable="spawner", arguments=["joint_trajectory_controller"]),
+        Node(package="controller_manager", executable="spawner", arguments=["gripper_controller"],
+             condition=IfCondition(LaunchConfiguration("gripper"))),
         Node(package="rviz2", executable="rviz2", condition=IfCondition(LaunchConfiguration("rviz")),
              arguments=["-d", PathJoinSubstitution([desc, "rviz", "display.rviz"])]),
     ])

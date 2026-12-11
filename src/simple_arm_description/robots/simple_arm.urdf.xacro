@@ -2,11 +2,14 @@
 <robot xmlns:xacro="http://www.ros.org/wiki/xacro" name="simple_arm">
   <xacro:include filename="$(find simple_arm_description)/robots/simple_arm.xacro" />
   <xacro:include filename="$(find simple_arm_description)/robots/simple_arm.ros2_control.xacro" />
+  <xacro:include filename="$(find simple_arm_description)/robots/gripper.xacro" />
 
   <!-- mode: fake (mock_components, default) | sim (Gazebo, needs controllers_file). -->
   <xacro:arg name="mode" default="fake" />
+  <xacro:arg name="gripper" default="false" />   <!-- true: add the placeholder parallel gripper and its ros2_control joints -->
   <xacro:arg name="controllers_file" default="" />   <!-- absolute path to the controllers YAML, sim only (set by simple_arm_sim launch) -->
 
   <xacro:simple_arm model_id="simple_arm" />
-  <xacro:simple_arm_ros2_control mode="$(arg mode)" controllers_file="$(arg controllers_file)" />
+  <xacro:if value="$(arg gripper)"><xacro:gripper model_id="simple_arm" /></xacro:if>
+  <xacro:simple_arm_ros2_control mode="$(arg mode)" controllers_file="$(arg controllers_file)" gripper="$(arg gripper)" />
 </robot>

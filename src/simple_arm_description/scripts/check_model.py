@@ -7,7 +7,7 @@ Checks (every FAIL makes the exit code 1):
   3. Every revolute joint: lower < upper, zero pose inside limits, effort > 0, velocity > 0.
   4. Static gravity torque with the arm stretched out horizontally (worst case) is below the effort
      limit with a safety factor of 2 (teaching rule of thumb, not a standard). Effort values are PLACEHOLDERS.
-Usage: ros2 run simple_arm_description check_model.py
+Usage: ros2 run simple_arm_description check_model.py [--gripper]   (--gripper checks the model with the optional gripper)
 """
 import os
 import subprocess
@@ -43,7 +43,8 @@ def main():
     tmp = os.path.join(os.environ.get("TMPDIR", "/tmp"), "simple_arm_check_model.urdf")
 
     print("1. Load")
-    rc, out = run(["xacro", xacro_file])
+    gripper = "--gripper" in sys.argv
+    rc, out = run(["xacro", xacro_file] + (["gripper:=true"] if gripper else []))
     report(rc == 0 and "warning" not in out.lower(), "xacro expands without warnings" + ("" if rc == 0 else f": {out[:200]}"))
     if rc != 0:
         sys.exit(1)

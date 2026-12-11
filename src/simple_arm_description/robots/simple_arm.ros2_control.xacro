@@ -8,7 +8,7 @@
                      inside Gazebo the controller_manager is started by the gz plugin, which reads this file.
          anything else (hardware): fails loudly, there is no real-robot driver in this project.
        Limits are NOT written here: ros2_control reads them from the <limit> tags in the URDF. -->
-  <xacro:macro name="simple_arm_ros2_control" params="mode controllers_file:=''">
+  <xacro:macro name="simple_arm_ros2_control" params="mode controllers_file:='' gripper:=false">
     <ros2_control name="simple_arm_system" type="system">
       <hardware>
         <xacro:if value="${mode == 'fake'}"><plugin>mock_components/GenericSystem</plugin></xacro:if>
@@ -34,6 +34,14 @@
       <xacro:jt name="joint_4" />
       <xacro:jt name="joint_5" />
       <xacro:jt name="joint_6" />
+      <xacro:if value="${gripper in ['true', 'True', True]}">
+        <!-- gripper: finger_left_joint is commanded, finger_right_joint follows it (<mimic> in the URDF) -->
+        <xacro:jt name="finger_left_joint" />
+        <joint name="finger_right_joint">   <!-- a mimic joint (URDF <mimic> tag) may have state interfaces only, no command interface -->
+          <state_interface name="position"><param name="initial_value">0.0</param></state_interface>
+          <state_interface name="velocity"><param name="initial_value">0.0</param></state_interface>
+        </joint>
+      </xacro:if>
     </ros2_control>
     <xacro:if value="${mode == 'sim'}">
       <gazebo>

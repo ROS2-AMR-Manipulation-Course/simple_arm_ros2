@@ -1,0 +1,57 @@
+<?xml version="1.0"?>
+<robot xmlns:xacro="http://www.ros.org/wiki/xacro">
+
+  <!-- One box link: visual + collision + inertia. side != 0 shifts the box sideways so the link frame is on its inner face. -->
+  <xacro:macro name="box_link" params="name model_id:=^">
+    <xacro:property name="lp" value="${xacro.load_yaml('$(find simple_arm_description)/robots/' + model_id + '/link.yaml')[name]}" />
+    <xacro:property name="sz" value="${lp['size']}" />
+    <xacro:property name="oy" value="${lp.get('side', 0.0) * sz[1] / 2.0}" />
+    <link name="${name}">
+      <visual>
+        <origin xyz="0 ${oy} ${sz[2] / 2.0}" rpy="0 0 0" />
+        <geometry><box size="${sz[0]} ${sz[1]} ${sz[2]}" /></geometry>
+        <material name="${lp['color']}"><color rgba="${rgba_of[lp['color']]}" /></material>
+      </visual>
+      <collision>
+        <origin xyz="0 ${oy} ${sz[2] / 2.0}" rpy="0 0 0" />
+        <geometry><box size="${sz[0]} ${sz[1]} ${sz[2]}" /></geometry>
+      </collision>
+      <inertial>
+        <origin xyz="0 ${oy} ${sz[2] / 2.0}" rpy="0 0 0" />
+        <mass value="${lp['mass']}" />
+        <inertia ixx="${lp['mass'] * (sz[1]**2 + sz[2]**2) / 12.0}" ixy="0" ixz="0"
+                 iyy="${lp['mass'] * (sz[0]**2 + sz[2]**2) / 12.0}" iyz="0"
+                 izz="${lp['mass'] * (sz[0]**2 + sz[1]**2) / 12.0}" />
+      </inertial>
+    </link>
+  </xacro:macro>
+
+  <xacro:macro name="finger_joint" params="name model_id:=^">
+    <xacro:property name="jp" value="${xacro.load_yaml('$(find simple_arm_description)/robots/' + model_id + '/joint.yaml')[name]}" />
+    <joint name="${name}" type="prismatic">
+      <origin xyz="${jp['origin']['xyz']}" rpy="${jp['origin']['rpy']}" />
+      <parent link="${jp['parent']}" />
+      <child link="${jp['child']}" />
+      <axis xyz="${jp['axis']['xyz']}" />
+      <limit lower="${jp['limit']['lower']}" upper="${jp['limit']['upper']}" effort="${jp['limit']['effort']}" velocity="${jp['limit']['velocity']}" />
+      <dynamics damping="${jp['dynamics']['damping']}" friction="${jp['dynamics']['friction']}" />
+      <xacro:if value="${'mimic' in jp}">
+        <mimic joint="${jp['mimic']['joint']}" multiplier="${jp['mimic']['multiplier']}" offset="${jp['mimic']['offset']}" />
+      </xacro:if>
+    </joint>
+  </xacro:macro>
+
+  <xacro:macro name="gripper" params="model_id">
+    <!-- OPTIONAL placeholder parallel gripper (Lesson 13 preview). Numbers: joint.yaml / link.yaml (gripper_*, finger_*). Built only when xacro arg gripper is true, so Lessons 1-11 never see it. -->
+    <xacro:box_link name="gripper_base" model_id="${model_id}" />
+    <xacro:box_link name="finger_left" model_id="${model_id}" />
+    <xacro:box_link name="finger_right" model_id="${model_id}" />
+    <link name="gripper_tcp">   <!-- grasp point between the fingertips: no mass, no collision -->
+      <visual><geometry><sphere radius="0.006" /></geometry><material name="red"><color rgba="${rgba_of['red']}" /></material></visual>
+    </link>
+    <xacro:fixed_joint name="gripper_mount_joint" model_id="${model_id}" />
+    <xacro:finger_joint name="finger_left_joint" model_id="${model_id}" />
+    <xacro:finger_joint name="finger_right_joint" model_id="${model_id}" />
+    <xacro:fixed_joint name="gripper_tcp_joint" model_id="${model_id}" />
+  </xacro:macro>
+</robot>

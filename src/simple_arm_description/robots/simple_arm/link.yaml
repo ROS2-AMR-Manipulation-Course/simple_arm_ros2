@@ -85,3 +85,10 @@ link_6:  # flange ring only (no gripper; added in Lesson 13 if wanted)
   mass: 0.2        # PLACEHOLDER
   parts:
     - {shape: cylinder, color: white,  radius: 0.036, length_frac: 1.0, at: 0.5}   # flange ring, as thick as the tool_tcp offset
+
+# ---- OPTIONAL placeholder gripper links (see joint.yaml). Boxes: size = x y z (m), the link frame is at the box's
+# bottom face centre; for the fingers the frame is on the inner face, so the box is offset by sy/2 sideways (side: +1 left, -1 right).
+# Masses are TEACHING PLACEHOLDERS.
+gripper_base: {shape: box, size: [0.060, 0.050, 0.030], mass: 0.30, color: black}   # PLACEHOLDER mass
+finger_left:  {shape: box, size: [0.020, 0.010, 0.040], mass: 0.03, color: white, side: 1.0}    # PLACEHOLDER mass
+finger_right: {shape: box, size: [0.020, 0.010, 0.040], mass: 0.03, color: white, side: -1.0}   # PLACEHOLDER mass
