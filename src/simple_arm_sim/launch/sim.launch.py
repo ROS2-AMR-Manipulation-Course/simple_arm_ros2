@@ -31,6 +31,7 @@ def _setup(context):
     ros_gz = get_package_share_directory("ros_gz_sim")
     headless = LaunchConfiguration("headless").perform(context).lower() == "true"
     partition = LaunchConfiguration("gz_partition").perform(context)
+    gripper = LaunchConfiguration("gripper").perform(context).lower() == "true"
     cell_file = os.path.join(sim, "config", "cell.yaml")
     controllers = os.path.join(sim, "config", "sim_controllers.yaml")
     with open(cell_file) as f:
@@ -47,7 +48,7 @@ def _setup(context):
 
     robot_description = ParameterValue(
         Command([FindExecutable(name="xacro"), " ", os.path.join(desc, "robots", "simple_arm.urdf.xacro"),
-                 f" mode:=sim controllers_file:={controllers}"]), value_type=str)
+                 f" mode:=sim controllers_file:={controllers} gripper:={str(gripper).lower()}"]), value_type=str)
 
     gz = IncludeLaunchDescription(
         PythonLaunchDescriptionSource(os.path.join(ros_gz, "launch", "gz_sim.launch.py")),
@@ -75,6 +76,7 @@ def _setup(context):
                     parameters=[{"use_sim_time": True}])
 
     jsb, jtc = spawner("joint_state_broadcaster"), spawner("joint_trajectory_controller")
+    gtc = spawner("gripper_controller") if gripper else None
     actions = []
     if not headless:       # point the window camera at the arm and table (the default view does not show the arm)
         ex, ey, ez = cell["gui_view"]["eye"]
@@ -90,12 +92,14 @@ def _setup(context):
     return actions + [SetEnvironmentVariable("GZ_PARTITION", partition), gz, rsp, bridge, cam_tf, opt_tf,
             TimerAction(period=3.0, actions=[create]),
             RegisterEventHandler(OnProcessExit(target_action=create, on_exit=[jsb])),
-            RegisterEventHandler(OnProcessExit(target_action=jsb, on_exit=[jtc]))]
+            RegisterEventHandler(OnProcessExit(target_action=jsb, on_exit=[jtc]))] + (
+            [RegisterEventHandler(OnProcessExit(target_action=jtc, on_exit=[gtc]))] if gripper else [])
 
 
 def generate_launch_description():
     return LaunchDescription([
         DeclareLaunchArgument("headless", default_value="false", description="true: Gazebo server only, no window"),
+        DeclareLaunchArgument("gripper", default_value="false", description="true: add the placeholder gripper and start gripper_controller"),
         DeclareLaunchArgument("gz_partition", default_value="simple_arm_sim",
                               description="gz-transport partition: keeps this Gazebo apart from other Gazebo instances"),
         OpaqueFunction(function=_setup),

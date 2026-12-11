@@ -65,6 +65,17 @@ sleep 30
 ros2 run simple_arm_sim check_sim.py > "$LOG/11_check_sim.log" 2>&1;                    record "L11 Gazebo + camera (check_sim)" "$LOG/11_check_sim.log" "RESULT: PASS"
 stop $PID
 
+# Gazebo grasp: sim with the gripper + move_group (IK only) + check_grasp. GRASP_RUNS=N repeats it N times on the same sim.
+ros2 launch simple_arm_sim sim.launch.py headless:=true gripper:=true > "$LOG/g_sim.log" 2>&1 & PID_SIM=$!
+sleep 30
+ros2 launch simple_arm_moveit_config move_group.launch.py rviz:=false use_sim_time:=true > "$LOG/g_mg.log" 2>&1 & PID_MG=$!
+sleep 14
+for i in $(seq 1 "${GRASP_RUNS:-1}"); do
+  ros2 run simple_arm_sim check_grasp.py > "$LOG/g_grasp_$i.log" 2>&1;                  record "Gazebo grasp, close/lift/release (check_grasp) run $i" "$LOG/g_grasp_$i.log" "RESULT: PASS"
+done
+stop $PID_MG
+stop $PID_SIM
+
 echo; echo "SUMMARY"; bad=0
 for i in "${!NAMES[@]}"; do printf "  %-4s %s\n" "${RESULTS[$i]}" "${NAMES[$i]}"; [[ "${RESULTS[$i]}" == PASS ]] || bad=1; done
 echo "logs: $LOG"

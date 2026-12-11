@@ -1,49 +1,73 @@
-# Optional placeholder gripper (preview of Lesson 13)
+# Optional placeholder gripper: two fingers that close on an object and open to release
 
-A simple two-finger parallel gripper in `simple_arm_description`, wired to a gripper controller. It is **off by default** (`gripper:=false`): with it off, the URDF is byte-identical to before (checked for fake and sim), so Lessons 1-12 are not affected. The arm's `tool_tcp`, the MoveIt group `arm` and its collision matrix are NOT changed.
+A two-finger parallel gripper in `simple_arm_description`, driven by `gripper_controller`. It is **off by default** (`gripper:=false`): with it off, the URDF is byte-identical to before (checked for fake and sim), so Lessons 1-12 are not affected. The arm's `tool_tcp`, the MoveIt group `arm` and its collision matrix are NOT changed.
 
 ```bash
 source /opt/ros/jazzy/setup.bash && source ~/work_ros2/simple_arm_ws/install/setup.bash
 export ROS_DOMAIN_ID=77
-ros2 launch simple_arm_description display.launch.py gripper:=true          # look at it (RViz)
-ros2 launch simple_arm_control fake.launch.py rviz:=false gripper:=true     # terminal 1: fake hardware + gripper_controller
-ros2 run simple_arm_control check_gripper.py                                 # terminal 2: expect RESULT: PASS (fingers and arm move)
-ros2 run simple_arm_description check_model.py --gripper                     # model, inertia, Gazebo SDF with the gripper
+# A. fake hardware (no physics): controller, mimic finger, limits
+ros2 launch simple_arm_control fake.launch.py rviz:=false gripper:=true      # terminal 1
+ros2 run simple_arm_control check_gripper.py                                  # terminal 2, expect RESULT: PASS
+# B. Gazebo: the fingers really grip the cube
+ros2 launch simple_arm_sim sim.launch.py headless:=true gripper:=true         # terminal 1 (drop headless:=true for the window)
+ros2 launch simple_arm_moveit_config move_group.launch.py rviz:=false use_sim_time:=true   # terminal 2 (only used for IK)
+ros2 run simple_arm_sim check_grasp.py                                        # terminal 3, expect RESULT: PASS (the arm MOVES)
+# model only
+ros2 run simple_arm_description check_model.py --gripper
+ros2 launch simple_arm_description display.launch.py gripper:=true           # RViz
+```
+Open / close by hand (any terminal, gripper running):
+```bash
+ros2 action send_goal /gripper_controller/gripper_cmd control_msgs/action/ParallelGripperCommand "{command: {name: [finger_left_joint], position: [0.03]}}"   # open
+ros2 action send_goal /gripper_controller/gripper_cmd control_msgs/action/ParallelGripperCommand "{command: {name: [finger_left_joint], position: [0.0]}}"    # close
 ```
 
-## Design (numbers live in `joint.yaml` / `link.yaml`, names `gripper_*`, `finger_*`; all masses, efforts, velocities, damping are PLACEHOLDERS)
+## Design (numbers in `joint.yaml` / `link.yaml`, names `gripper_*`, `finger_*`; all masses, efforts, velocities, damping, friction are PLACEHOLDERS)
 ```text
-link_6 --(fixed, z 0.02)--> gripper_base  (black box 60 x 50 x 30 mm)
-                              |-- finger_left_joint  (prismatic +y, 0..0.03 m, commanded) --> finger_left  (white box 20 x 10 x 40 mm)
-                              |-- finger_right_joint (prismatic -y, mimics left, multiplier 1) --> finger_right
-                              `-- gripper_tcp_joint (fixed, z 0.065) --> gripper_tcp  (red marker between the fingertips)
+link_6 --(fixed, z 0.02)--> gripper_base  (black palm 40 x 90 x 30 mm)
+                              |-- finger_left_joint  (prismatic +y, 0..0.035 m, commanded) --> finger_left  (white 24 x 12 x 55 mm)
+                              |-- finger_right_joint (prismatic -y, mimics left, x1)       --> finger_right
+                              `-- gripper_tcp_joint (fixed, z 0.075) --> gripper_tcp  (red marker between the fingertips)
 ```
-- **Position = opening of EACH finger** from closed. 0 = fingers touch, 0.03 = 6 cm gap (the 5 cm cube of Lesson 11 fits; 5 mm margin per side).
-- The gripper sits on the flange face, which is where `tool_tcp` already is (zero-pose z 0.82 m). `gripper_tcp` is 0.065 m further along the flange axis. Pick-and-place later needs the MoveIt planning group to use `gripper_tcp` (or a new group); that is NOT done here.
-- Fingers move along y of the gripper frame; at zero pose, that is world y.
+- **Position = opening of EACH finger** from closed. 0 = fingers touch. **Open = 0.03** (6 cm gap between the finger faces; the 5 cm cube leaves 5 mm each side). The joint limit is **0.035**: see "limit margin" below.
+- **Grasp stops where the object is:** the cube is 5 cm wide, so the fingers stop at 0.025 each (measured 0.0246 / 0.0254).
+- The gripper sits on the flange face, where `tool_tcp` already is (zero-pose z 0.82 m). `gripper_tcp` is 0.075 m further along the flange axis. For picking, the tool must be placed so that `gripper_tcp` is at the object: tool_tcp z = object centre + 0.075 when pointing down. The MoveIt planning group still ends at `tool_tcp`; it does not know the gripper (NOT done).
+- Fingers have contact friction mu = 1.0 in Gazebo (`gripper_friction` in link.yaml, PLACEHOLDER, not measured).
 
 ## Controller
-`gripper_controller`, type `parallel_gripper_action_controller/GripperActionController` (package `parallel_gripper_controller`, installed with `ros2_controllers` on this PC). It drives ONE joint, `finger_left_joint`; the second finger follows through the URDF `<mimic>` tag.
-- Action: `/gripper_controller/gripper_cmd`, type `control_msgs/action/ParallelGripperCommand` (goal: `command.name=[finger_left_joint]`, `command.position=[opening in m]`; result: `reached_goal`, `stalled`).
-- Defined in `controllers_fake.yaml` and `sim_controllers.yaml` (same text, sim adds `use_sim_time`); **spawned only with `gripper:=true`**, so the two arm controllers and every earlier check stay as they were.
-- `allow_stalling: true`: a finger stopped by an object counts as finished (that is what grasping looks like); the result then says `stalled=True`. Tolerances `goal_tolerance`, `stall_*` are PLACEHOLDERS.
+`gripper_controller`, type `parallel_gripper_action_controller/GripperActionController` (package `parallel_gripper_controller`). It drives ONE joint, `finger_left_joint`; `finger_right_joint` follows through the URDF `<mimic>` tag (state interfaces only, no command interface).
+- Action `/gripper_controller/gripper_cmd`, type `control_msgs/action/ParallelGripperCommand`. Goal: `command.name=[finger_left_joint]`, `command.position=[opening in m]`. Result: `reached_goal`, `stalled`.
+- **How to read the result:** `reached_goal=True` = the fingers got where you asked. `stalled=True` with `reached_goal=False` = **something stopped the fingers: an object is gripped** (`allow_stalling: true`). Closing on nothing gives `reached_goal=True` and fingers at 0: that is how a script knows the grasp missed.
+- In `controllers_fake.yaml` and `sim_controllers.yaml`; **spawned only with `gripper:=true`**. `goal_tolerance` and `stall_*` are PLACEHOLDERS.
 
-## What went wrong on the way (so you do not repeat it)
-1. A mimic joint must not have a command interface. First try (command interface on `finger_right_joint` plus `mimic` params) made `controller_manager` abort with *"Activated mimic joints cannot have command interfaces"*; the controller never started. The follower now has state interfaces only, the `<mimic>` tag in the URDF does the rest.
-2. A top-level XML comment in an included xacro file leaked into the default URDF; found because the default URDF was compared byte-for-byte with the old one. The comment now sits inside the macro.
+## Measured (TESTED on the local PC)
+**Fake hardware** (`check_gripper.py` RESULT: PASS): three controllers active; open / half / closed reached with both fingers equal to the command; a goal beyond the limit stalls at the limit (`reached_goal=False, stalled=True`); the arm still moves with the gripper fitted.
 
-## Measured (TESTED on the local PC, fake hardware, ROS_DOMAIN_ID=77)
-- `check_gripper.py` RESULT: PASS: three controllers active; fully open / half open / closed goals reached, both fingers equal the command (0.0300, 0.0150, 0.0000 m); a goal of 0.06 m (limit 0.03) is NOT reported as reached: fingers stop at 0.0300, result `reached_goal=False, stalled=True`; the arm goal still succeeds with the gripper fitted.
-- `check_model.py --gripper` RESULT: PASS (xacro, `check_urdf`, `gz sdf -k` valid, inertia of the three new links positive definite). Total mass 5.96 kg with gripper (placeholders).
+**Gazebo** (`check_grasp.py`, Gazebo Sim 8.15, headless; judged from Gazebo's own poses, not from the controllers) RESULT: PASS:
+- IK finds a pose with the tool straight down (FK check: z axis 1.0000) and a 10-waypoint vertical descent of 1 cm steps; the open fingers straddle the cube with 5.0 mm gap on each side and do not touch it (0.00 mm).
+- Close: the fingers stop on the cube (`stalled=True`), at 0.0246 / 0.0254 m.
+- Lift: the cube rises 10.0 cm with the gripper; its position relative to `link_6` changes by 0.00 mm (no slip).
+- Put down and open: the cube stays on the table when the gripper rises (0.3 mm).
+- Close on nothing: closes completely (`reached_goal=True`, `stalled=False`).
+- Before the fix below, the same check FAILED 5 assertions (fingers did not close, cube not lifted): the check does detect a failed grasp.
+
+## What went wrong on the way (read these before changing anything)
+1. **A mimic joint must not have a command interface.** `controller_manager` refused to start ("Activated mimic joints cannot have command interfaces").
+2. **A quaternion message defaults to `w = 1`.** My first grasp pose set only `y = 1.0`, which became (0, 1, 0, 1): a 90 degree turn, so the gripper pointed sideways. IK "succeeded" because it was a valid pose, and the fingers closed on air next to the cube. The check now sets all four components and verifies with FK that the tool points down.
+3. **Limit margin (the real jam).** With the open command equal to the joint limit (0.03 = upper), the fingers rested ON the limit; after the arm moved, every later close command was ignored (`stalled=True`, fingers stayed at 0.03, even in the air, until Gazebo restarted). Reproduced every time on a fresh sim; not reproduced when the gripper was opened after the arm had moved. Making the limit 0.035 while commanding open = 0.03 fixed it in my runs. I did NOT find the exact mechanism inside controller_manager; the evidence is the log of the limiter (see 4) and that the fix works. If you change the stroke, keep the open command a few mm below the limit.
+4. **Gazebo logs `[ERROR] Command of at least one joint is out of limits`** (throttled) for `finger_left_joint` while a goal is moving. This is the velocity limiter (0.1 m/s x 10 ms = 1 mm per step) working, not a failure. Gazebo also prints `the chosen physics engine does not support mimic constraint`: the second finger is then followed by `gz_ros2_control` in software, which is what the tests show.
+5. A top-level XML comment in an included xacro leaked into the default URDF; found by comparing it byte for byte with the old one.
 
 ## UNVERIFIED / not done
-- **Gazebo:** the gripper was not run in Gazebo. `sim_controllers.yaml` has the controller, but `sim.launch.py` has no `gripper` argument yet and does not spawn it; `gz_ros2_control` mimic-joint handling is untested.
-- **MoveIt:** no SRDF end-effector / gripper group, no collision matrix with the gripper, so MoveIt does not know about it. `moveit_simple_controller_manager` would need a `GripperCommand`-type controller entry.
-- **Gravity check:** `check_model.py` section 4 only walks the arm chain, so the gripper's 0.36 kg is not in it. Hand estimate, joint_5 at the horizontal pose: 0.36 kg x 9.81 x about 0.07 m = 0.25 Nm on top of 0.19 Nm, still below the 10 Nm placeholder limit by a wide margin.
-- **Grasping:** no contact test, friction, or effort limit behaviour; the fake gripper has no physics.
-- **Look:** seen in RViz only top-down at small size; no close-up image.
+- **MoveIt:** no SRDF end-effector / gripper group, no collision matrix entries for the gripper, no `moveit_simple_controller_manager` entry. The grasp test uses MoveIt only as an IK service and sends joint trajectories directly to the controller; arm path collisions with the fingers are not checked by MoveIt.
+- **Grasp strength:** the cube is light (0.05 kg, PLACEHOLDER). Heavier objects, different friction, a cube at another place or rotated were not tested. Finger effort 20 N and friction 1.0 are placeholders; I did not find at which mass the cube starts to slip.
+- **Repeat count:** see the run counts in CLAUDE.md status.
+- **Gravity check:** `check_model.py` section 4 only walks the arm chain, so the gripper's 0.38 kg is not in it. Hand estimate at joint_5 in the horizontal pose: about 0.3 Nm on top of 0.19 Nm, far below the 10 Nm placeholder limit.
+- **Look:** seen in RViz from the top at small size only; no close-up picture. Not looked at in the Gazebo window.
+- Integration with the vision lesson (cube pose from the camera instead of reading Gazebo's pose) is Lesson 12/13 work.
 
 ## Exercises
-1. Change `upper` of both fingers to 0.04 in `joint.yaml` only. Which other file needs the same number? (Hint: controller goals above the limit.)
-2. Open the gripper from a terminal with `ros2 action send_goal /gripper_controller/gripper_cmd control_msgs/action/ParallelGripperCommand "{command: {name: [finger_left_joint], position: [0.02]}}"` and watch `/joint_states`.
-3. Why does `finger_right_joint` appear in `/joint_states` but have no command interface?
+1. Set the cube width in `cell.yaml` to 0.06 and relaunch. At which finger position do the fingers stop? Does the open command 0.03 still fit?
+2. Lower `gripper_friction` mu in link.yaml until the cube slips out in `check_grasp.py`. Which assertion fails first?
+3. Why does the check use `stalled` and `reached_goal` together instead of only the finger position?
+4. Why must the open command stay below the joint limit?

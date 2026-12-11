@@ -9,7 +9,7 @@ Xacro model of the simple 6-DOF teaching arm (Lessons 1-3). Template: `rb3_descr
 - Masses, efforts and velocities are PLACEHOLDERS, not hardware data.
 
 ## Lesson 4: ros2_control block
-Optional placeholder gripper: `robots/gripper.xacro` + `gripper_*`/`finger_*` entries in joint.yaml/link.yaml, built only with `gripper:=true` (see `docs/GRIPPER_PLACEHOLDER.md`; `check_model.py --gripper`).
+Optional placeholder gripper: `robots/gripper.xacro` + `gripper_*`/`finger_*` entries in joint.yaml/link.yaml, built only with `gripper:=true` (see `docs/GRIPPER_PLACEHOLDER.md`; `check_model.py --gripper`; fingers 0..0.035 m, open command 0.03).
 
 `robots/simple_arm.ros2_control.xacro` (`mode:=fake` mock_components, default; `mode:=sim controllers_file:=<abs path>` gz_ros2_control, Lesson 11; any other mode fails loudly; joints joint_1..6). Used by `simple_arm_control`; see `docs/SIMPLE_ARM_CONTROL.md`.
 

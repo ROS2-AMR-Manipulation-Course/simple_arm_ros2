@@ -49,6 +49,10 @@
     <link name="gripper_tcp">   <!-- grasp point between the fingertips: no mass, no collision -->
       <visual><geometry><sphere radius="0.006" /></geometry><material name="red"><color rgba="${rgba_of['red']}" /></material></visual>
     </link>
+    <!-- Gazebo contact friction on the fingers (URDF -> SDF turns mu1/mu2 into the friction coefficients) -->
+    <xacro:property name="mu" value="${xacro.load_yaml('$(find simple_arm_description)/robots/' + model_id + '/link.yaml')['gripper_friction']['mu']}" />
+    <gazebo reference="finger_left"><mu1>${mu}</mu1><mu2>${mu}</mu2></gazebo>
+    <gazebo reference="finger_right"><mu1>${mu}</mu1><mu2>${mu}</mu2></gazebo>
     <xacro:fixed_joint name="gripper_mount_joint" model_id="${model_id}" />
     <xacro:finger_joint name="finger_left_joint" model_id="${model_id}" />
     <xacro:finger_joint name="finger_right_joint" model_id="${model_id}" />

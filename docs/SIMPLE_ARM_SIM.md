@@ -11,6 +11,7 @@ worlds/table_cube.sdf.xacro world, expanded from cell.yaml at launch
 textures/marker_0.png       ArUco 4x4 id 0 with white margin (made by scripts/make_marker.py)
 launch/sim.launch.py        Gazebo + robot_state_publisher + spawn + bridges + camera TF + controllers
 scripts/check_sim.py        Lesson 11 check
+scripts/check_grasp.py      optional gripper grasp check in Gazebo (sim.launch.py gripper:=true + move_group for IK)
 ```
 ## Run
 `ros2 launch simple_arm_sim sim.launch.py [headless:=true] [gz_partition:=simple_arm_sim]`, then `ros2 run simple_arm_sim check_sim.py`.
