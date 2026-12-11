@@ -1,13 +1,17 @@
-# simple_arm_vision  (Lesson 12) — PLANNED, not created yet
+# simple_arm_vision  (Lesson 12) — TESTED (local PC, Gazebo Harmonic)
 
-**Role:** find the ArUco cube and give its pose to MoveIt.
-**Type:** ament_python. **Look at:** `irb1200_vision` (detector node, `config/vision.yaml`), `docs/VISION.md`. **Depends on:** `simple_arm_sim` (needs the sim camera topics running).
+**Role:** find the ArUco cube in the camera picture and give its pose to MoveIt. Lesson text: [VISION_ARUCO.md](VISION_ARUCO.md).
+**Type:** ament_python. **Reference:** `irb1200_vision` (structure only: the reference is markerless RGB-D, ours uses one marker). **Depends on:** `simple_arm_sim` (camera topics, world numbers in `cell.yaml`), MoveIt `move_group` for the planning scene.
 
-## Plan
-- Read camera calibration (`camera_info`), detect the ArUco marker, estimate the pose.
-- Transform the pose into `base_link` using the image timestamp.
-- Add the cube to the MoveIt planning scene.
-- No pose is published when the marker is hidden.
-
+## Contents
+```text
+config/vision.yaml                 detector settings (world numbers are checked against simple_arm_sim/config/cell.yaml)
+launch/vision.launch.py            starts the detector (args: add_to_scene, use_height_prior)
+simple_arm_vision/aruco_detector.py   the node
+simple_arm_vision/geometry.py         quaternion, ray-plane helpers (numpy only)
+simple_arm_vision/check_vision.py     Lesson 12 check (moves the cube in Gazebo, restores it)
+```
+## Interfaces
+In: `/camera/image_raw` + `/camera/camera_info` (sensor-data QoS), TF `camera_optical_frame` to `base_link`. Out: `/vision/cube_pose`, `/vision/cube_pose_pnp`, `/vision/debug_image`; planning scene object `cube` via `/apply_planning_scene`.
 ## Done when
-Detected cube pose is within 1 cm of the Gazebo ground truth; no pose published with the marker hidden. Nothing here is verified.
+Detected cube pose within 1 cm of Gazebo ground truth (measured 0.7 mm); nothing published with the marker hidden (0 messages). The height is assumed from the table (see VISION_ARUCO.md section 2).

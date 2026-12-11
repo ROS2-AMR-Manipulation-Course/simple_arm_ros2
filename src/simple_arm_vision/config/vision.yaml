@@ -1,0 +1,20 @@
+# Lesson 12: ArUco cube detector. Units: m, rad. The numbers below describe the WORLD (cube, table); check_vision.py compares them with
+# simple_arm_sim/config/cell.yaml, which is the source of truth, so a changed world cannot silently break the detector.
+aruco_detector:
+  ros__parameters:
+    use_sim_time: true
+    image_topic: /camera/image_raw                # sensor-data QoS (best effort)
+    camera_info_topic: /camera/camera_info        # K and D come from here: this is the camera calibration data
+    target_frame: base_link                       # poses are published in this frame (the arm's base)
+    marker_dictionary: DICT_4X4_50
+    marker_id: 0
+    marker_length: 0.0375                         # black square edge (m): cube edge 0.05 x 6/8 modules
+    cube_edge: 0.05                               # cube edge (m); the marker is on its top face
+    support_z: 0.20                               # height of the surface the cube lies on, in target_frame (table top)
+    use_height_prior: true                        # true: position = marker ray meets the plane z = support_z + cube_edge (height ASSUMED);
+                                                  # false: position straight from the marker size (depth bias ~2.6 %, see docs)
+    marker_yaw_offset: -1.5707963                     # rad: marker x axis versus the cube's own x axis (measured by check_vision.py)
+    add_to_scene: true                            # put the cube into the MoveIt planning scene (needs move_group)
+    scene_object_id: cube
+    scene_update_distance: 0.003                  # m: only re-send the object when it moved more than this
+    lost_timeout: 2.0                             # s without a detection: remove the cube from the planning scene

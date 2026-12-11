@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
-# Lesson 10: run EVERY lesson check in order (1-9, 11) and print one summary table. The arm moves in steps 9.
-#   bash run_all_checks.sh [--build]        --build first rebuilds the four packages (symlink install)
+# Lesson 10: run EVERY lesson check in order (1-9, 11, 12) and print one summary table. The arm moves in steps 9.
+#   bash run_all_checks.sh [--build]        --build first rebuilds the five packages (symlink install)
 # Each step starts what it needs (fake hardware, move_group, Gazebo), runs the check, stops what it started (by PID / process group).
 # Logs: a new directory, printed at the end. Exit code 0 only if all steps pass.
 set -o pipefail
@@ -9,7 +9,7 @@ WS="${SIMPLE_ARM_WS:-$HOME/work_ros2/simple_arm_ws}"
 LOG="$(mktemp -d)"
 source /opt/ros/jazzy/setup.bash
 if [[ "${1:-}" == "--build" ]]; then
-  (cd "$WS" && colcon build --symlink-install --packages-select simple_arm_description simple_arm_control simple_arm_moveit_config simple_arm_sim 2>&1 | tail -1)
+  (cd "$WS" && colcon build --symlink-install --packages-select simple_arm_description simple_arm_control simple_arm_moveit_config simple_arm_sim simple_arm_vision 2>&1 | tail -1)
 fi
 source "$WS/install/setup.bash"
 declare -a NAMES RESULTS
@@ -73,6 +73,18 @@ sleep 14
 for i in $(seq 1 "${GRASP_RUNS:-1}"); do
   ros2 run simple_arm_sim check_grasp.py > "$LOG/g_grasp_$i.log" 2>&1;                  record "Gazebo grasp, close/lift/release (check_grasp) run $i" "$LOG/g_grasp_$i.log" "RESULT: PASS"
 done
+stop $PID_MG
+stop $PID_SIM
+
+# L12 vision: sim + move_group (planning scene) + detector + check_vision (the check moves the cube in Gazebo and puts it back)
+ros2 launch simple_arm_sim sim.launch.py headless:=true > "$LOG/12_sim.log" 2>&1 & PID_SIM=$!
+sleep 30
+ros2 launch simple_arm_moveit_config move_group.launch.py rviz:=false use_sim_time:=true > "$LOG/12_mg.log" 2>&1 & PID_MG=$!
+sleep 14
+ros2 launch simple_arm_vision vision.launch.py > "$LOG/12_vision.log" 2>&1 & PID_VIS=$!
+sleep 6
+ros2 run simple_arm_vision check_vision > "$LOG/12_check_vision.log" 2>&1;               record "L12 vision, ArUco cube (check_vision)" "$LOG/12_check_vision.log" "RESULT: PASS"
+stop $PID_VIS
 stop $PID_MG
 stop $PID_SIM
 
