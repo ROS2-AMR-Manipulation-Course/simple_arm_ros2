@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
-# Lesson 10: run EVERY lesson check in order (1-9, 11, 12, 13) and print one summary table. The arm moves in steps 9.
-#   bash run_all_checks.sh [--build]        --build first rebuilds the five packages (symlink install)
+# Lesson 10: run EVERY lesson check in order (1-9, 11, 12, 13, bringup) and print one summary table. The arm moves in steps 9.
+#   bash run_all_checks.sh [--build]        --build first rebuilds the six packages (symlink install)
 # Each step starts what it needs (fake hardware, move_group, Gazebo), runs the check, stops what it started (by PID / process group).
 # Logs: a new directory, printed at the end. Exit code 0 only if all steps pass.
 set -o pipefail
@@ -9,7 +9,7 @@ WS="${SIMPLE_ARM_WS:-$HOME/work_ros2/simple_arm_ws}"
 LOG="$(mktemp -d)"
 source /opt/ros/jazzy/setup.bash
 if [[ "${1:-}" == "--build" ]]; then
-  (cd "$WS" && colcon build --symlink-install --packages-select simple_arm_description simple_arm_control simple_arm_moveit_config simple_arm_sim simple_arm_vision 2>&1 | tail -1)
+  (cd "$WS" && colcon build --symlink-install --packages-select simple_arm_description simple_arm_control simple_arm_moveit_config simple_arm_sim simple_arm_vision simple_arm_bringup 2>&1 | tail -1)
 fi
 source "$WS/install/setup.bash"
 declare -a NAMES RESULTS
@@ -99,6 +99,9 @@ ros2 run simple_arm_vision check_pick --runs "${PICK_RUNS:-10}" > "$LOG/13_check
 stop $PID_VIS
 stop $PID_MG
 stop $PID_SIM
+
+# bringup: every lesson launch file starts by itself and the guard refuses a second start (starts and stops its own launches, about 8 min)
+ros2 run simple_arm_bringup check_bringup.py > "$LOG/14_bringup.log" 2>&1;                  record "Bringup launch files (check_bringup)" "$LOG/14_bringup.log" "RESULT: PASS"
 
 echo; echo "SUMMARY"; bad=0
 for i in "${!NAMES[@]}"; do printf "  %-4s %s\n" "${RESULTS[$i]}" "${NAMES[$i]}"; [[ "${RESULTS[$i]}" == PASS ]] || bad=1; done

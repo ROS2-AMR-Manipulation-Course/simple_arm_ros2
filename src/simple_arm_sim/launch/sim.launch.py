@@ -56,7 +56,10 @@ def _setup(context):
     rsp = Node(package="robot_state_publisher", executable="robot_state_publisher", output="screen",
                parameters=[{"robot_description": robot_description, "use_sim_time": True}])
     create = Node(package="ros_gz_sim", executable="create", output="screen",
-                  arguments=["-topic", "robot_description", "-name", "simple_arm", "-x", "0", "-y", "0", "-z", "0"])
+                  arguments=["-topic", "robot_description", "-name", "simple_arm", "-x", "0", "-y", "0", "-z", "0"],
+                  # explicit: this node starts from a timer, and a timer runs after an enclosing scoped include has ended, which
+                  # resets the SetEnvironmentVariable below (found by simple_arm_bringup: create never found the world)
+                  additional_env={"GZ_PARTITION": partition})
     bridge = Node(package="ros_gz_bridge", executable="parameter_bridge", output="screen",
                   arguments=["/clock@rosgraph_msgs/msg/Clock[gz.msgs.Clock",
                              f"/{cam['topic']}@sensor_msgs/msg/Image[gz.msgs.Image",
@@ -88,7 +91,7 @@ def _setup(context):
         call = ("for i in $(seq 1 15); do gz service -s /gui/move_to/pose --reqtype gz.msgs.GUICamera "
                 "--reptype gz.msgs.Boolean --timeout 2000 --req '" + pose + "' | grep -q true && exit 0; sleep 2; done; "
                 "echo 'GUI camera not moved (window not ready?)'; exit 0")
-        actions.append(TimerAction(period=8.0, actions=[ExecuteProcess(cmd=["bash", "-c", call], output="log")]))
+        actions.append(TimerAction(period=8.0, actions=[ExecuteProcess(cmd=["bash", "-c", call], output="log", additional_env={"GZ_PARTITION": partition})]))
     return actions + [SetEnvironmentVariable("GZ_PARTITION", partition), gz, rsp, bridge, cam_tf, opt_tf,
             TimerAction(period=3.0, actions=[create]),
             RegisterEventHandler(OnProcessExit(target_action=create, on_exit=[jsb])),
