@@ -15,10 +15,11 @@ def _setup(context):
     use_sim_time = LaunchConfiguration("use_sim_time").perform(context).lower() == "true"
     kin = LaunchConfiguration("kinematics").perform(context)          # kdl (default) | pick_ik
     kin_file = "config/kinematics.yaml" if kin == "kdl" else f"config/kinematics_{kin}.yaml"
+    grip = LaunchConfiguration("gripper").perform(context) == "true"   # model with fingers: needs fake.launch.py gripper:=true too
     xacro = os.path.join(get_package_share_directory("simple_arm_description"), "robots", "simple_arm.urdf.xacro")
     cfg = (MoveItConfigsBuilder("simple_arm", package_name="simple_arm_moveit_config")
-           .robot_description(file_path=xacro, mappings={"mode": "fake"})
-           .robot_description_semantic(file_path="config/simple_arm.srdf")
+           .robot_description(file_path=xacro, mappings={"mode": "fake", "gripper": "true" if grip else "false"})
+           .robot_description_semantic(file_path="config/simple_arm_gripper.srdf" if grip else "config/simple_arm.srdf")
            .robot_description_kinematics(file_path=kin_file)
            .joint_limits(file_path="config/joint_limits.yaml")
            .trajectory_execution(file_path="config/moveit_controllers.yaml")
@@ -43,5 +44,7 @@ def generate_launch_description():
         DeclareLaunchArgument("rviz", default_value="true"),
         DeclareLaunchArgument("kinematics", default_value="kdl", choices=["kdl", "pick_ik"],
                               description="IK solver for group arm (Lesson 7)."),
+        DeclareLaunchArgument("gripper", default_value="false", choices=["true", "false"],
+                              description="Use the model with the placeholder gripper: group gripper, end effector, collision matrix with fingers."),
         OpaqueFunction(function=_setup),
     ])

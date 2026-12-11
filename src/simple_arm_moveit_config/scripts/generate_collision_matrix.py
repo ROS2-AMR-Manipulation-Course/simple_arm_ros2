@@ -28,8 +28,11 @@ ARM_STATES = {
 TIP = "tool_tcp"
 
 
+GRIPPER = False     # set by --gripper: model with fingers, group `gripper`, end effector, states open/closed
+
+
 def load_urdf(xacro_file):
-    out = subprocess.run(["xacro", xacro_file, "mode:=fake"], check=True, capture_output=True, text=True).stdout
+    out = subprocess.run(["xacro", xacro_file, "mode:=fake", f"gripper:={'true' if GRIPPER else 'false'}"], check=True, capture_output=True, text=True).stdout
     return ET.fromstring(out)
 
 
@@ -62,6 +65,13 @@ def write_srdf(path, rows, note):
         f'  <group_state name="{n}" group="arm">'
         + "".join(f'<joint name="joint_{i + 1}" value="{v}"/>' for i, v in enumerate(q)) + "</group_state>\n"
         for n, q in ARM_STATES.items())
+    grip = ""
+    if GRIPPER:     # open 0.03 m = the OPEN command of the gripper controller; closed 0.0 (limit 0..0.035 in joint.yaml)
+        grip = ('  <group name="gripper"><joint name="finger_left_joint"/></group>\n'
+                '  <group_state name="open" group="gripper"><joint name="finger_left_joint" value="0.03"/></group_state>\n'
+                '  <group_state name="closed" group="gripper"><joint name="finger_left_joint" value="0.0"/></group_state>\n'
+                '  <end_effector name="gripper" parent_link="link_6" group="gripper" parent_group="arm"/>\n'
+                '  <passive_joint name="finger_right_joint"/>\n')
     body = "".join(f'  <disable_collisions link1="{a}" link2="{b}" reason="{r}"/>\n' for a, b, r in rows)
     with open(path, "w") as f:
         f.write(f'''<?xml version="1.0"?>
@@ -69,7 +79,7 @@ def write_srdf(path, rows, note):
      Named states are arbitrary poses inside the limits; the generator checks they are collision-free. -->
 <robot name="simple_arm">
   <group name="arm"><chain base_link="base_link" tip_link="{TIP}"/></group>
-{states}{body}</robot>
+{states}{grip}{body}</robot>
 ''')
 
 
@@ -78,15 +88,21 @@ def main():
     ap.add_argument("--samples", type=int, default=3000)
     ap.add_argument("--seed", type=int, default=1)
     ap.add_argument("--bootstrap", action="store_true")
+    ap.add_argument("--gripper", action="store_true", help="model with the placeholder gripper (config/simple_arm_gripper.srdf)")
     ap.add_argument("--out", required=True)
     ap.add_argument("--xacro", default=None)
     a = ap.parse_args()
+    global GRIPPER
+    GRIPPER = a.gripper
     if a.xacro is None:
         from ament_index_python.packages import get_package_share_directory
         a.xacro = get_package_share_directory("simple_arm_description") + "/robots/simple_arm.urdf.xacro"
     urdf = load_urdf(a.xacro)
     links, adj = adjacency(urdf)
     rows = [(*sorted(p), "Adjacent") for p in sorted(adj, key=sorted)]
+    if GRIPPER:     # closed on nothing the two finger boxes touch (0 mm gap): that is a collision for MoveIt, so allow the pair
+        rows.append(("finger_left", "finger_right", "User"))
+        adj.add(frozenset(("finger_left", "finger_right")))
     if a.bootstrap:
         write_srdf(a.out, rows, "BOOTSTRAP: adjacent pairs only, not sampled.")
         print(f"bootstrap written: {a.out} ({len(rows)} adjacent pairs)")
@@ -98,6 +114,8 @@ def main():
     limits = {j.get("name"): (float(j.find("limit").get("lower")), float(j.find("limit").get("upper")))
               for j in urdf.findall("joint") if j.get("type") == "revolute"}
     joints = sorted(limits)
+    finger = [] if not GRIPPER else ["finger_left_joint"]
+    flim = {"finger_left_joint": (0.0, 0.035)} if GRIPPER else {}
     rclpy.init()
     n = Node("collision_matrix_sampler")
     cli = n.create_client(GetStateValidity, "/check_state_validity")
@@ -107,9 +125,9 @@ def main():
     cnt = {frozenset(p): 0 for p in itertools.combinations(sorted(links), 2) if frozenset(p) not in adj}
     invalid = 0
     for _ in range(a.samples):
-        q = [random.uniform(*limits[j]) for j in joints]
+        q = [random.uniform(*limits[j]) for j in joints] + [random.uniform(*flim[j]) for j in finger]
         req = GetStateValidity.Request(group_name="arm")
-        req.robot_state.joint_state.name = joints
+        req.robot_state.joint_state.name = joints + finger
         req.robot_state.joint_state.position = q
         fut = cli.call_async(req)
         rclpy.spin_until_future_complete(n, fut)
@@ -133,8 +151,8 @@ def main():
     bad = []
     for name, q in ARM_STATES.items():
         req = GetStateValidity.Request(group_name="arm")
-        req.robot_state.joint_state.name = [f"joint_{i + 1}" for i in range(6)]
-        req.robot_state.joint_state.position = [float(v) for v in q]
+        req.robot_state.joint_state.name = [f"joint_{i + 1}" for i in range(6)] + finger
+        req.robot_state.joint_state.position = [float(v) for v in q] + [0.0] * len(finger)   # fingers closed
         fut = cli.call_async(req)
         rclpy.spin_until_future_complete(n, fut)
         ok = fut.result().valid

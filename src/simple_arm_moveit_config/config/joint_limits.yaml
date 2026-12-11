@@ -10,3 +10,5 @@ joint_limits:
   joint_4: {has_acceleration_limits: true, max_acceleration: 5.0, has_deceleration_limits: true, max_deceleration: -5.0}  # PLACEHOLDER
   joint_5: {has_acceleration_limits: true, max_acceleration: 5.0, has_deceleration_limits: true, max_deceleration: -5.0}  # PLACEHOLDER
   joint_6: {has_acceleration_limits: true, max_acceleration: 5.0, has_deceleration_limits: true, max_deceleration: -5.0}  # PLACEHOLDER
+  # only used with gripper:=true (unknown joint names are ignored without the gripper). Velocity 0.10 m/s comes from the URDF.
+  finger_left_joint: {has_acceleration_limits: true, max_acceleration: 1.0, has_deceleration_limits: true, max_deceleration: -1.0}  # PLACEHOLDER (m/s^2)

@@ -171,3 +171,9 @@ arm:
     - SPARSkConfigDefault
     - SPARStwokConfigDefault
     - TrajOptDefault
+
+# group `gripper` exists only with gripper:=true (simple_arm_gripper.srdf); without this entry OMPL cannot plan for it
+gripper:
+  planner_configs:
+    - RRTConnectkConfigDefault
+    - RRTkConfigDefault

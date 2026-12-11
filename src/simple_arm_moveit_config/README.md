@@ -24,3 +24,6 @@ Lesson 10: `bash scripts/regenerate_matrix.sh` after any design change, then `ba
 - TESTED (Lesson 9): `check_scripting.py` PASS (3 runs): moveit_py script goes A, B, home x3, tool within 0.000 mm of target and between visits (checked from /joint_states + FK), unreachable B makes the script exit 1. 15/15 script runs PASS after fixing a NO_IK_SOLUTION failure (3/18 before). Lessons 5-8 re-run PASS.
 - TESTED (Lesson 10): longer arm (joint_3 0.35, joint_4 0.30): collision matrix regenerated (identical), `run_all_checks.sh` 8/8 PASS on the longer arm and on the original arm; checks now take reach, inner limit and home height from `joint.yaml`. Found: Lesson 7 distance rule is necessary, not sufficient (joint_5 limit); the longer arm has a bigger inner dead zone.
 - UNVERIFIED: clicking Plan & Execute in the RViz panel; Gazebo (Lesson 11). Acceleration and Cartesian limits are PLACEHOLDERS.
+
+Gripper (optional): `ros2 launch simple_arm_moveit_config demo.launch.py gripper:=true` loads `config/simple_arm_gripper.srdf` (group `gripper`, states open/closed, collision matrix with fingers); check `ros2 run simple_arm_moveit_config check_gripper_moveit.py`. Plans and collision checks only: MoveIt cannot execute the gripper (see `docs/GRIPPER_PLACEHOLDER.md`).
+

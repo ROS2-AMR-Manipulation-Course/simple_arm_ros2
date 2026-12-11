@@ -49,6 +49,12 @@ sleep 10
 ros2 run simple_arm_control check_gripper.py > "$LOG/g_gripper.log" 2>&1;              record "Gripper controller (check_gripper)" "$LOG/g_gripper.log" "RESULT: PASS"
 stop $PID
 
+# MoveIt with the gripper: group gripper, open/closed, collision model with fingers (own demo: gripper:=true loads simple_arm_gripper.srdf)
+ros2 launch simple_arm_moveit_config demo.launch.py rviz:=false gripper:=true > "$LOG/g_demo.log" 2>&1 & PID=$!
+sleep 16
+ros2 run simple_arm_moveit_config check_gripper_moveit.py > "$LOG/g_moveit.log" 2>&1;  record "Gripper in MoveIt (check_gripper_moveit)" "$LOG/g_moveit.log" "RESULT: PASS"
+stop $PID
+
 # L5-L9 MoveIt (one demo for all)
 ros2 launch simple_arm_moveit_config demo.launch.py rviz:=false > "$LOG/demo.log" 2>&1 & PID=$!
 sleep 14
