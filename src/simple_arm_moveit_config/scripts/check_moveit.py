@@ -164,6 +164,11 @@ def main():
     check("execute to ready", t.goal(READY, True) == SUCCESS)
     err = t.settle_error(READY)
     check("final error to ready < 1e-3 rad", err < 1e-3, f"(err={err:.1e})")
+    # Let the plant settle and TF catch up: Gazebo joints converge exponentially after "goal reached" (Lesson 11); fake hardware
+    # needs no wait. Spin while waiting: a plain sleep would leave the TF buffer stale.
+    t_wait = time.time()
+    while time.time() - t_wait < 1.0:
+        rclpy.spin_once(t, timeout_sec=0.05)
     tf = t.tcp_tf()
     if p and tf:
         d = math.dist((p.x, p.y, p.z), tf) * 1000

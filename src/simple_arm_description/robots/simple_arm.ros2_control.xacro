@@ -1,19 +1,25 @@
 <?xml version="1.0"?>
 <robot xmlns:xacro="http://www.ros.org/wiki/xacro">
-  <!-- ros2_control block (Lesson 4). It tells controller_manager which joints exist and which
+  <!-- ros2_control block (Lesson 4, sim added in Lesson 11). It tells controller_manager which joints exist and which
        interfaces each one offers. Joint names and interfaces are the SAME in fake and sim, so the
        controllers and MoveIt never change; only the hardware plugin does.
          mode:=fake  mock_components/GenericSystem (a software copy of the command, no physics)
-         mode:=sim   gz_ros2_control (added in Lesson 11, not implemented yet: fails loudly)
+         mode:=sim   gz_ros2_control/GazeboSimSystem (Gazebo Harmonic physics). Needs controllers_file:=<absolute path>:
+                     inside Gazebo the controller_manager is started by the gz plugin, which reads this file.
+         anything else (hardware): fails loudly, there is no real-robot driver in this project.
        Limits are NOT written here: ros2_control reads them from the <limit> tags in the URDF. -->
-  <xacro:macro name="simple_arm_ros2_control" params="mode">
+  <xacro:macro name="simple_arm_ros2_control" params="mode controllers_file:=''">
     <ros2_control name="simple_arm_system" type="system">
       <hardware>
         <xacro:if value="${mode == 'fake'}"><plugin>mock_components/GenericSystem</plugin></xacro:if>
-        <xacro:unless value="${mode == 'fake'}">
+        <xacro:if value="${mode == 'sim'}"><plugin>gz_ros2_control/GazeboSimSystem</plugin></xacro:if>
+        <xacro:unless value="${mode in ['fake', 'sim']}">
           <!-- deliberately undefined macro: xacro stops with this name in the error message -->
-          <xacro:ERROR_only_mode_fake_exists_until_Lesson_11 />
+          <xacro:ERROR_mode_must_be_fake_or_sim_no_hardware_driver_exists />
         </xacro:unless>
+        <xacro:if value="${mode == 'sim' and controllers_file == ''}">
+          <xacro:ERROR_mode_sim_needs_controllers_file_argument />
+        </xacro:if>
       </hardware>
       <xacro:macro name="jt" params="name">
         <joint name="${name}">
@@ -29,5 +35,12 @@
       <xacro:jt name="joint_5" />
       <xacro:jt name="joint_6" />
     </ros2_control>
+    <xacro:if value="${mode == 'sim'}">
+      <gazebo>
+        <plugin filename="gz_ros2_control-system" name="gz_ros2_control::GazeboSimROS2ControlPlugin">
+          <parameters>${controllers_file}</parameters>
+        </plugin>
+      </gazebo>
+    </xacro:if>
   </xacro:macro>
 </robot>

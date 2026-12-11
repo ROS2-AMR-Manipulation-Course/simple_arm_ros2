@@ -1,0 +1,33 @@
+# Source of truth for the Lesson 11 world (table, ArUco cube, camera). The SDF is generated from this file at launch
+# (worlds/table_cube.sdf.xacro), the camera TF and check_sim.py read it too. Frame `world` = base of the arm (x forward).
+# Masses and friction are TEACHING PLACEHOLDERS.
+world_name: table_world
+
+table:                       # box standing on the floor, centre of its footprint at (x, y)
+  size: [0.40, 0.60, 0.20]   # x, y, z (m): top surface at z = 0.20
+  xy: [0.45, 0.0]
+  mass: 5.0                  # PLACEHOLDER (static anyway)
+
+cube:                        # lies on the table, marker on the top face
+  size: 0.05                 # edge (m)
+  xy: [0.46, -0.10]          # deliberately NOT under the camera: a wrong image-axis convention would then show up in check_sim.py
+  yaw: 0.0                   # rad about z
+  mass: 0.05                 # PLACEHOLDER
+  marker_id: 0
+  marker_dictionary: DICT_4X4_50   # cv2.aruco dictionary, 4x4 bits
+  marker_modules: 8          # picture is 8x8 squares: 1 white margin + 1 black border + 4 data bits + 1 black border + 1 white margin
+                             # => the black marker is 6/8 of the cube edge = 0.0375 m (Lesson 12 needs this number)
+
+gui_view:                    # where the Gazebo WINDOW camera starts (not the sensor): eye position and the point it looks at
+  eye: [1.05, -0.80, 0.70]
+  look_at: [0.22, 0.0, 0.38]
+
+camera:                      # fixed in the world, looks straight down at the table (not on the arm)
+  xyz: [0.40, 0.0, 0.80]
+  pitch: 1.5708              # rad about y: gz camera looks along +x, pitch +90 deg turns it to look along -z
+  width: 640
+  height: 480
+  hfov: 1.047                # rad (60 deg)
+  update_rate: 15            # Hz
+  topic: camera/image_raw    # gz topic; camera_info is camera/camera_info (derived by gz)
+  frame: camera_optical_frame

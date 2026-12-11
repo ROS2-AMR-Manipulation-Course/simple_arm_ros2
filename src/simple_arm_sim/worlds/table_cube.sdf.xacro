@@ -1,0 +1,103 @@
+<?xml version="1.0"?>
+<!-- Lesson 11 world: floor, table, ArUco cube, fixed camera. All numbers come from config/cell.yaml (cell_file) and are
+     expanded by xacro at launch (sim.launch.py). marker_png = absolute path of textures/marker_<id>.png.
+     The arm is NOT in this file: ros_gz_sim `create` spawns it from /robot_description, bolted to `world` at the origin. -->
+<sdf version="1.9" xmlns:xacro="http://www.ros.org/wiki/xacro">
+  <xacro:arg name="cell_file" default="" />
+  <xacro:arg name="marker_png" default="" />
+  <xacro:property name="cell" value="${xacro.load_yaml('$(arg cell_file)')}" />
+  <xacro:property name="tb" value="${cell['table']}" />
+  <xacro:property name="cu" value="${cell['cube']}" />
+  <xacro:property name="cam" value="${cell['camera']}" />
+  <xacro:property name="s" value="${cu['size']}" />
+  <xacro:property name="cube_i" value="${cu['mass'] / 12.0 * 2 * s * s}" />   <!-- solid cube: m/12 (a^2 + b^2) -->
+  <world name="${cell['world_name']}">
+    <physics name="1ms" type="ignored">
+      <max_step_size>0.001</max_step_size>
+      <real_time_factor>1.0</real_time_factor>
+    </physics>
+    <plugin filename="gz-sim-physics-system" name="gz::sim::systems::Physics" />
+    <plugin filename="gz-sim-user-commands-system" name="gz::sim::systems::UserCommands" />
+    <plugin filename="gz-sim-scene-broadcaster-system" name="gz::sim::systems::SceneBroadcaster" />
+    <plugin filename="gz-sim-sensors-system" name="gz::sim::systems::Sensors"><render_engine>ogre2</render_engine></plugin>
+    <gravity>0 0 -9.81</gravity>
+
+    <light type="directional" name="sun">
+      <cast_shadows>true</cast_shadows>
+      <pose>0 0 10 0 0 0</pose>
+      <diffuse>0.9 0.9 0.9 1</diffuse>
+      <specular>0.2 0.2 0.2 1</specular>
+      <direction>-0.3 0.2 -0.9</direction>
+    </light>
+
+    <model name="ground_plane">
+      <static>true</static>
+      <link name="link">
+        <collision name="collision"><geometry><plane><normal>0 0 1</normal><size>10 10</size></plane></geometry></collision>
+        <visual name="visual">
+          <geometry><plane><normal>0 0 1</normal><size>10 10</size></plane></geometry>
+          <material><ambient>0.75 0.75 0.75 1</ambient><diffuse>0.75 0.75 0.75 1</diffuse></material>
+        </visual>
+      </link>
+    </model>
+
+    <model name="table">
+      <static>true</static>
+      <pose>${tb['xy'][0]} ${tb['xy'][1]} ${tb['size'][2] / 2} 0 0 0</pose>
+      <link name="link">
+        <collision name="collision"><geometry><box><size>${tb['size'][0]} ${tb['size'][1]} ${tb['size'][2]}</size></box></geometry></collision>
+        <visual name="visual">
+          <geometry><box><size>${tb['size'][0]} ${tb['size'][1]} ${tb['size'][2]}</size></box></geometry>
+          <material><ambient>0.20 0.20 0.20 1</ambient><diffuse>0.20 0.20 0.20 1</diffuse></material>
+        </visual>
+      </link>
+    </model>
+
+    <model name="aruco_cube">
+      <pose>${cu['xy'][0]} ${cu['xy'][1]} ${tb['size'][2] + s / 2 + 0.0005} 0 0 ${cu['yaw']}</pose>
+      <link name="link">
+        <inertial>
+          <mass>${cu['mass']}</mass>
+          <inertia><ixx>${cube_i}</ixx><iyy>${cube_i}</iyy><izz>${cube_i}</izz><ixy>0</ixy><ixz>0</ixz><iyz>0</iyz></inertia>
+        </inertial>
+        <collision name="collision"><geometry><box><size>${s} ${s} ${s}</size></box></geometry></collision>
+        <visual name="body">
+          <geometry><box><size>${s} ${s} ${s}</size></box></geometry>
+          <material><ambient>0.95 0.95 0.95 1</ambient><diffuse>0.95 0.95 0.95 1</diffuse></material>
+        </visual>
+        <!-- the marker: a very thin box on the top face; its texture covers the whole top (white margin included) -->
+        <visual name="marker">
+          <pose>0 0 ${s / 2 + 0.00025} 0 0 0</pose>
+          <geometry><box><size>${s} ${s} 0.0005</size></box></geometry>
+          <material>
+            <ambient>1 1 1 1</ambient><diffuse>1 1 1 1</diffuse><specular>0 0 0 1</specular>
+            <pbr><metal><albedo_map>$(arg marker_png)</albedo_map><metalness>0.0</metalness><roughness>1.0</roughness></metal></pbr>
+          </material>
+        </visual>
+      </link>
+    </model>
+
+    <!-- fixed camera: link frame = gz camera convention (x forward, y left, z up). The optical frame is added by TF in sim.launch.py -->
+    <model name="overhead_camera">
+      <static>true</static>
+      <pose>${cam['xyz'][0]} ${cam['xyz'][1]} ${cam['xyz'][2]} 0 ${cam['pitch']} 0</pose>
+      <link name="camera_link">
+        <visual name="body">
+          <geometry><box><size>0.04 0.06 0.04</size></box></geometry>
+          <material><ambient>0.05 0.05 0.05 1</ambient><diffuse>0.05 0.05 0.05 1</diffuse></material>
+        </visual>
+        <sensor name="camera" type="camera">
+          <always_on>true</always_on>
+          <update_rate>${cam['update_rate']}</update_rate>
+          <topic>${cam['topic']}</topic>
+          <gz_frame_id>${cam['frame']}</gz_frame_id>
+          <camera>
+            <horizontal_fov>${cam['hfov']}</horizontal_fov>
+            <image><width>${cam['width']}</width><height>${cam['height']}</height><format>R8G8B8</format></image>
+            <clip><near>0.05</near><far>5.0</far></clip>
+          </camera>
+        </sensor>
+      </link>
+    </model>
+  </world>
+</sdf>

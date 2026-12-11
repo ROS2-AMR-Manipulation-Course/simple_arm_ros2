@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
-# Lesson 10: run EVERY lesson check in order (1-9) and print one summary table. The arm moves in steps 9.
-#   bash run_all_checks.sh [--build]        --build first rebuilds the three packages (symlink install)
-# Each step starts what it needs (fake hardware, move_group), runs the check, stops what it started (by PID).
+# Lesson 10: run EVERY lesson check in order (1-9, 11) and print one summary table. The arm moves in steps 9.
+#   bash run_all_checks.sh [--build]        --build first rebuilds the four packages (symlink install)
+# Each step starts what it needs (fake hardware, move_group, Gazebo), runs the check, stops what it started (by PID / process group).
 # Logs: a new directory, printed at the end. Exit code 0 only if all steps pass.
 set -o pipefail
 set -m          # job control: every background job gets its own process group (see stop)
@@ -9,7 +9,7 @@ WS="${SIMPLE_ARM_WS:-$HOME/work_ros2/simple_arm_ws}"
 LOG="$(mktemp -d)"
 source /opt/ros/jazzy/setup.bash
 if [[ "${1:-}" == "--build" ]]; then
-  (cd "$WS" && colcon build --symlink-install --packages-select simple_arm_description simple_arm_control simple_arm_moveit_config 2>&1 | tail -1)
+  (cd "$WS" && colcon build --symlink-install --packages-select simple_arm_description simple_arm_control simple_arm_moveit_config simple_arm_sim 2>&1 | tail -1)
 fi
 source "$WS/install/setup.bash"
 declare -a NAMES RESULTS
@@ -50,6 +50,12 @@ ros2 run simple_arm_moveit_config check_planning.py > "$LOG/6_planning.log" 2>&1
 ros2 run simple_arm_moveit_config check_ik.py > "$LOG/7_ik.log" 2>&1;                  record "L7 IK and singularities (check_ik)" "$LOG/7_ik.log" "RESULT: PASS"
 ros2 run simple_arm_moveit_config check_cartesian.py > "$LOG/8_cartesian.log" 2>&1;    record "L8 Cartesian motion (check_cartesian)" "$LOG/8_cartesian.log" "RESULT: PASS"
 ros2 run simple_arm_moveit_config check_scripting.py > "$LOG/9_scripting.log" 2>&1;    record "L9 scripting (check_scripting)" "$LOG/9_scripting.log" "RESULT: PASS"
+stop $PID
+
+# L11 Gazebo + camera (own launch; a private GZ_PARTITION is set by the launch file; headless = no window)
+ros2 launch simple_arm_sim sim.launch.py headless:=true > "$LOG/11_sim.log" 2>&1 & PID=$!
+sleep 30
+ros2 run simple_arm_sim check_sim.py > "$LOG/11_check_sim.log" 2>&1;                    record "L11 Gazebo + camera (check_sim)" "$LOG/11_check_sim.log" "RESULT: PASS"
 stop $PID
 
 echo; echo "SUMMARY"; bad=0
