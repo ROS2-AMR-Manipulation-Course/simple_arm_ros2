@@ -82,3 +82,12 @@ Start: `ros2 launch simple_arm_moveit_config demo.launch.py rviz:=false gripper:
 - Check: `ros2 run simple_arm_moveit_config check_gripper_moveit.py` (needs the demo above). Expected `RESULT: PASS`: SRDF group/states/end effector, open and closed valid, a 5 cm cube at `gripper_tcp` is free with open fingers and in collision with closed fingers (contact with the finger links), plans for group `gripper` and group `arm`, and MoveIt executes open and closed (fingers checked on `/joint_states`).
 - Found: three demos left running from my earlier attempts (the launch was started with `setsid ... &`, whose `$!` is the already-exited parent) answered the same services and made validity look random (7 of 40 identical requests) and `/move_action` show "more than one action server". After stopping them the result was deterministic. Lesson: one `move_group` per ROS domain.
 
+### MoveIt executing the gripper in Gazebo (TESTED)
+```bash
+ros2 launch simple_arm_sim sim.launch.py headless:=true gripper:=true
+ros2 launch simple_arm_moveit_config move_group.launch.py rviz:=false use_sim_time:=true gripper:=true     # second terminal
+ros2 run simple_arm_moveit_config check_gripper_moveit.py                                                    # third terminal
+ros2 run simple_arm_sim check_grasp.py --moveit      # grasp, lift, release with MoveIt opening and closing
+```
+Expected `RESULT: PASS` for both. Closing on the 5 cm cube stalls at 0.0246/0.0254 m and MoveIt still reports SUCCESS (`allow_stalling: true`), so **a MoveIt success does not mean the gripper reached the target, nor that it holds something**: MoveIt does not report `stalled`. Check the finger position (`/joint_states`) or use the action directly, as `pick_cube.py` does.
+

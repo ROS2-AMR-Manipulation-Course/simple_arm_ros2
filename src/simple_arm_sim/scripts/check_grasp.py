@@ -5,7 +5,9 @@ Needs (same ROS_DOMAIN_ID, same Gazebo partition):
   ros2 launch simple_arm_sim sim.launch.py headless:=true gripper:=true
   ros2 launch simple_arm_moveit_config move_group.launch.py rviz:=false use_sim_time:=true      (only used for inverse kinematics)
 The arm MOVES in the simulation. Everything is judged from Gazebo's own poses (cube, fingers, link_6), not from the controllers.
-Usage: ros2 run simple_arm_sim check_grasp.py [--partition NAME]
+Usage: ros2 run simple_arm_sim check_grasp.py [--partition NAME] [--moveit]
+--moveit: MoveIt opens and closes the gripper (group gripper, plan + execute) instead of the direct action; needs
+move_group.launch.py ... gripper:=true. MoveIt does not report `stalled`, so it is derived: execution SUCCESS, target not reached.
 """
 import math
 import os
@@ -20,7 +22,8 @@ from ament_index_python.packages import get_package_share_directory
 from builtin_interfaces.msg import Duration
 from control_msgs.action import FollowJointTrajectory, GripperCommand
 from geometry_msgs.msg import Pose
-from moveit_msgs.msg import MoveItErrorCodes
+from moveit_msgs.action import MoveGroup
+from moveit_msgs.msg import Constraints, JointConstraint, MotionPlanRequest, MoveItErrorCodes
 from rclpy.action import ActionClient
 from rclpy.node import Node
 from sensor_msgs.msg import JointState
@@ -63,6 +66,8 @@ class Grasp(Arm):
         self.create_subscription(JointState, "/joint_states", lambda m: self.q.update(dict(zip(m.name, m.position))), 10)
         self.jtc = ActionClient(self, FollowJointTrajectory, "/joint_trajectory_controller/follow_joint_trajectory")
         self.grip = ActionClient(self, GripperCommand, "/gripper_controller/gripper_cmd")
+        self.mg = ActionClient(self, MoveGroup, "/move_action")
+        self.use_moveit = "--moveit" in sys.argv
 
     def spin(self, secs):
         t0 = time.time()
@@ -92,7 +97,29 @@ class Grasp(Arm):
         self.spin(1.0)                      # 'goal reached' can still be 0.01 rad off; let the arm settle
         return r.result.error_code if r else -998
 
+    def moveit_gripper(self, opening):
+        """Plan and EXECUTE group `gripper` to `opening`. (reached, stalled) like gripper(), or None."""
+        c = Constraints(joint_constraints=[JointConstraint(joint_name=LEFT, position=float(opening), tolerance_above=1e-3,
+                                                           tolerance_below=1e-3, weight=1.0)])
+        goal = MoveGroup.Goal(request=MotionPlanRequest(group_name="gripper", goal_constraints=[c], num_planning_attempts=1,
+                                                        allowed_planning_time=5.0, max_velocity_scaling_factor=0.5,
+                                                        max_acceleration_scaling_factor=0.5))
+        goal.planning_options.plan_only = False
+        h = self.wait(self.mg.send_goal_async(goal), 10)
+        if h is None or not h.accepted:
+            return None
+        r = self.wait(h.get_result_async(), 30)
+        self.spin(1.0)
+        if r is None:
+            return None
+        code, left = r.result.error_code.val, self.q.get(LEFT, float("nan"))
+        print(f"        MoveIt execution of {opening} m: error_code {code}, finger_left {left:.4f} m")
+        reached = abs(left - opening) < 0.002
+        return (code == 1 and reached, code == 1 and not reached)
+
     def gripper(self, opening):
+        if self.use_moveit:
+            return self.moveit_gripper(opening)
         g = GripperCommand.Goal()
         g.command.position = float(opening)
         h = self.wait(self.grip.send_goal_async(g), 10)
