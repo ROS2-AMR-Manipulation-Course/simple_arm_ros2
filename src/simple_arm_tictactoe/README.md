@@ -36,3 +36,12 @@ empty. TESTED (headless): 22 of 22 boards (empty, random, full) equal to Gazebo'
 whole board or one side: covered cells `?`, none wrong. Colour thresholds (`config/vision.yaml`) fit this simulated
 camera only. The arm over the board hides all nine cells, so read the board while it waits beside the table.
 
+
+## Step 5: game logic (no ROS, no simulator)
+```bash
+python3 src/simple_arm_tictactoe/scripts/game.py hard          # play in the terminal (or: easy)
+colcon test --packages-select simple_arm_tictactoe             # or: python3 -m pytest src/simple_arm_tictactoe/test
+```
+`hard` = minimax, never loses (tested against every possible opponent play, both symbols, either side starting).
+`easy` = takes an immediate win, otherwise any free cell. `detect_move` turns a camera reading into your move and rejects
+illegal changes (two pieces, wrong colour, a piece moved). TESTED: 11 unit tests pass.

@@ -5,6 +5,11 @@ find_package(ament_cmake REQUIRED)
 
 install(DIRECTORY config DESTINATION share/${PROJECT_NAME})
 install(PROGRAMS scripts/check_reach.py scripts/check_move.py scripts/check_board.py scripts/board_reader.py DESTINATION lib/${PROJECT_NAME})
-install(FILES scripts/board.py scripts/mover.py scripts/board_vision.py DESTINATION lib/${PROJECT_NAME})   # imported by the scripts next to it
+install(FILES scripts/board.py scripts/mover.py scripts/board_vision.py scripts/game.py DESTINATION lib/${PROJECT_NAME})   # imported by the scripts next to it
+
+if(BUILD_TESTING)
+  find_package(ament_cmake_pytest REQUIRED)
+  ament_add_pytest_test(test_game test/test_game.py)
+endif()
 
 ament_package()
