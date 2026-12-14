@@ -38,13 +38,17 @@ def _setup(context):
         cell = yaml.safe_load(f)
     cam = cell["camera"]
 
-    # world SDF from the xacro + cell.yaml, written to a temp folder
+    game = LaunchConfiguration("world").perform(context) == "tictactoe"
+    # table_cube: world SDF from the xacro + cell.yaml, written to a temp folder. tictactoe: a generated file in worlds/
+    # (same table and camera as cell.yaml, so the bridges and camera TF below serve both).
     marker = os.path.join(sim, "textures", f"marker_{cell['cube']['marker_id']}.png")
     doc = xacro.process_file(os.path.join(sim, "worlds", "table_cube.sdf.xacro"),
                              mappings={"cell_file": cell_file, "marker_png": marker})
     world_path = os.path.join(tempfile.mkdtemp(prefix="simple_arm_sim_"), f"{cell['world_name']}.sdf")
     with open(world_path, "w") as f:
         f.write(doc.toxml())
+    if game:
+        world_path = os.path.join(sim, "worlds", "tictactoe_world.sdf")
 
     robot_description = ParameterValue(
         Command([FindExecutable(name="xacro"), " ", os.path.join(desc, "robots", "simple_arm.urdf.xacro"),
@@ -103,6 +107,8 @@ def generate_launch_description():
     return LaunchDescription([
         DeclareLaunchArgument("headless", default_value="false", description="true: Gazebo server only, no window"),
         DeclareLaunchArgument("gripper", default_value="false", description="true: add the placeholder gripper and start gripper_controller"),
+        DeclareLaunchArgument("world", default_value="table_cube", choices=["table_cube", "tictactoe"],
+                              description="table_cube: ArUco cube (Lessons 11-13). tictactoe: board with 5 X and 5 O pieces."),
         DeclareLaunchArgument("gz_partition", default_value="simple_arm_sim",
                               description="gz-transport partition: keeps this Gazebo apart from other Gazebo instances"),
         OpaqueFunction(function=_setup),

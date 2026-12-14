@@ -1,0 +1,22 @@
+# TicTacToe board and pieces (frame world = base of the arm). Table and camera come from cell.yaml.
+# After any change: ros2 run simple_arm_sim make_tictactoe_world.py  (rewrites worlds/tictactoe_world.sdf)
+world_name: tictactoe_world
+
+board:
+  center: [0.40, 0.0]        # m, on the table
+  cell: 0.06                 # m, side of one of the 3x3 cells
+  line_width: 0.003          # painted lines, visual only
+  # Cell numbers as they appear in the camera picture (image up = world +x, right = -y):
+  #   1 2 3      row 1 is the far row (x = 0.46), column 1 is y = +0.06
+  #   4 5 6
+  #   7 8 9
+
+piece:
+  size: 0.03                 # m, cube edge
+  mass: 0.02                 # PLACEHOLDER
+  mu: 1.0                    # PLACEHOLDER contact friction
+
+# Supply slots [x, y]; pieces are placed in this order. O (blue) on the +y side, X (red) on the -y side.
+supply:
+  o: [[0.34, 0.15], [0.40, 0.15], [0.46, 0.15], [0.34, 0.21], [0.40, 0.21]]
+  x: [[0.34, -0.15], [0.40, -0.15], [0.46, -0.15], [0.34, -0.21], [0.40, -0.21]]
