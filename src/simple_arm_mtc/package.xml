@@ -1,0 +1,21 @@
+<?xml version="1.0"?>
+<package format="3">
+  <name>simple_arm_mtc</name>
+  <version>0.1.0</version>
+  <description>Pick and place of the cube as a MoveIt Task Constructor task (simulation only).</description>
+  <maintainer email="none@example.com">simple_arm</maintainer>
+  <license>Apache-2.0</license>
+  <buildtool_depend>ament_cmake</buildtool_depend>
+  <depend>rclcpp</depend>
+  <depend>moveit_task_constructor_core</depend>
+  <depend>moveit_ros_planning_interface</depend>
+  <depend>moveit_msgs</depend>
+  <depend>geometry_msgs</depend>
+  <depend>shape_msgs</depend>
+  <depend>tf2_eigen</depend>
+  <exec_depend>moveit_task_constructor_capabilities</exec_depend>
+  <exec_depend>simple_arm_moveit_config</exec_depend>
+  <exec_depend>simple_arm_sim</exec_depend>
+  <exec_depend>simple_arm_vision</exec_depend>
+  <export><build_type>ament_cmake</build_type></export>
+</package>

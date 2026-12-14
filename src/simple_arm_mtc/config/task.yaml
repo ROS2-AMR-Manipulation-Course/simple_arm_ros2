@@ -1,0 +1,12 @@
+# Task numbers for the MTC pick and place. The world (table, cube, camera) comes from simple_arm_sim/config/cell.yaml.
+place_x: 0.42              # m, cube centre at the target, frame world (= base_link)
+place_y: 0.15
+approach_min: 0.06         # m, straight down onto the cube and straight up again. 6 cm = 3.5 cm above the cube; with 0.08
+                           # there was no solution at (0.443, -0.194): from there the line reaches only 7.5 cm
+approach_max: 0.10
+close_position: 0.020      # m per finger. The cube stops the finger at about 0.0246, so this squeezes without asking for 0.0:
+                           # the next planned start must be within 0.01 (MoveIt allowed_start_tolerance) of the real finger.
+open_position: 0.03
+arm_scaling: 0.2           # fraction of the joint limits for free moves
+line_scaling: 0.1          # approach, lift, lower, retreat
+gripper_scaling: 0.1       # slow: MoveIt gives 1.5 x the planned time + 0.5 s, and a stall needs about 0.5 s to be reported

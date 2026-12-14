@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Lesson 10: run EVERY lesson check in order (1-9, 11, 12, 13, bringup) and print one summary table. The arm moves in steps 9.
-#   bash run_all_checks.sh [--build]        --build first rebuilds the six packages (symlink install)
+#   bash run_all_checks.sh [--build]        --build first rebuilds the seven packages (symlink install)
 # Each step starts what it needs (fake hardware, move_group, Gazebo), runs the check, stops what it started (by PID / process group).
 # Logs: a new directory, printed at the end. Exit code 0 only if all steps pass.
 set -o pipefail
@@ -9,7 +9,7 @@ WS="${SIMPLE_ARM_WS:-$HOME/work_ros2/simple_arm_ws}"
 LOG="$(mktemp -d)"
 source /opt/ros/jazzy/setup.bash
 if [[ "${1:-}" == "--build" ]]; then
-  (cd "$WS" && colcon build --symlink-install --packages-select simple_arm_description simple_arm_control simple_arm_moveit_config simple_arm_sim simple_arm_vision simple_arm_bringup 2>&1 | tail -1)
+  (cd "$WS" && colcon build --symlink-install --packages-select simple_arm_description simple_arm_control simple_arm_moveit_config simple_arm_sim simple_arm_vision simple_arm_bringup simple_arm_mtc 2>&1 | tail -1)
 fi
 source "$WS/install/setup.bash"
 declare -a NAMES RESULTS
@@ -108,6 +108,12 @@ stop $PID_SIM
 
 # bringup: every lesson launch file starts by itself and the guard refuses a second start (starts and stops its own launches, about 8 min)
 ros2 run simple_arm_bringup check_bringup.py > "$LOG/14_bringup.log" 2>&1;                  record "Bringup launch files (check_bringup)" "$LOG/14_bringup.log" "RESULT: PASS"
+
+# MTC pick and place: its own stack (Gazebo + gripper + move_group + detector); MTC_RUNS=N random picks, default 10 (about 6 min)
+ros2 launch simple_arm_mtc stack.launch.py headless:=true > "$LOG/15_mtc_stack.log" 2>&1 & PID=$!
+sleep 52
+ros2 run simple_arm_mtc check_mtc.py --runs "${MTC_RUNS:-10}" > "$LOG/15_mtc.log" 2>&1;   record "MTC pick and place (check_mtc)" "$LOG/15_mtc.log" "RESULT: PASS"
+stop $PID
 
 echo; echo "SUMMARY"; bad=0
 for i in "${!NAMES[@]}"; do printf "  %-4s %s\n" "${RESULTS[$i]}" "${NAMES[$i]}"; [[ "${RESULTS[$i]}" == PASS ]] || bad=1; done

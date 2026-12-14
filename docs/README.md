@@ -9,7 +9,7 @@
 | 5 | [Planning scene, collision and motion planning](05_planning_collision.md) | joint and Cartesian planning, OMPL, Pilz, timing, execution checks | `lesson05_moveit` |
 | 6 | [Controllers and trajectories](06_controllers_trajectories.md) | ros2_control, JointTrajectoryController, tolerances, cancel | `lesson04_control` |
 | 7 | [Gripper manipulation](07_gripper.md) | end effector, grasp geometry, control, verification, pick and place | `lesson13_pick` |
-| 8 | [MoveIt Task Constructor](08_task_constructor.md) | stages, containers, solvers (**concepts only, no MTC code here**) | - |
+| 8 | [MoveIt Task Constructor](08_task_constructor.md) | stages, containers, solvers, pick and place, failure analysis | `simple_arm_mtc` `stack.launch.py` |
 
 Launch names are files in `simple_arm_bringup` (`ros2 launch simple_arm_bringup <name>.launch.py`). They keep their older lesson numbers.
 

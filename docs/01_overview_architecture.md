@@ -26,6 +26,7 @@ Model         TF: world -> base_link -> link_1 ... link_6 -> tool_tcp    simple_
 | `simple_arm_sim` | ament_cmake | Gazebo world with table, cube, camera | 3 |
 | `simple_arm_vision` | ament_python | ArUco detection, pick and place | 3, 7 |
 | `simple_arm_bringup` | ament_cmake | one launch file per exercise | all |
+| `simple_arm_mtc` | ament_cmake (C++) | pick and place with MoveIt Task Constructor | 8 |
 
 ## 4. Data flow of one motion
 ```text
