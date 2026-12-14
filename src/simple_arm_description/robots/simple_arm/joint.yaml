@@ -67,7 +67,7 @@ tool_tcp_joint:  # fixed: joint_6 -> tool point on the flange face
 # ---- OPTIONAL placeholder gripper (xacro arg gripper:=true; default false, the arm alone is unchanged) ----
 # Two parallel fingers on the flange. finger_left_joint is the commanded one, finger_right_joint mimics it (same
 # opening, opposite direction), so the gripper_controller drives ONE joint. Position = opening of EACH finger
-# from the closed pose (0 = fingers touch; the normal OPEN command is 0.03 = 6 cm gap; the limit is 0.035 so a finger commanded open never rests ON its limit, see docs/GRIPPER_PLACEHOLDER.md). Mounted on the flange face,
+# from the closed pose (0 = fingers touch; the normal OPEN command is 0.03 = 6 cm gap; the limit is 0.035 so a finger commanded open never rests ON its limit, see docs/07_gripper.md). Mounted on the flange face,
 # so the arm's tool_tcp (flange face, 0.82 m at zero pose) is NOT moved; gripper_tcp is the point between the fingertips.
 # effort/velocity/dynamics are TEACHING PLACEHOLDERS, not hardware data.
 gripper_mount_joint:  # fixed: flange face -> gripper_base

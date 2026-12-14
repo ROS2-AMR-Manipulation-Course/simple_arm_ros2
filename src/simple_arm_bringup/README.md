@@ -1,6 +1,6 @@
 # simple_arm_bringup
 
-One launch file per lesson (simulation only). No robot logic lives here: every file starts packages that already exist. Details: `docs/BRINGUP.md`.
+One launch file per lesson (simulation only). No robot logic lives here: every file starts packages that already exist. Details: `docs/01_overview_architecture.md`.
 
 ```bash
 source /opt/ros/jazzy/setup.bash && source ~/work_ros2/simple_arm_ws/install/setup.bash
@@ -18,7 +18,7 @@ ros2 run simple_arm_bringup check_bringup.py                      # starts every
 | 11 | `lesson11_sim` | headless (false), gripper (false), moveit (false), rviz (false) | `ros2 run simple_arm_sim check_sim.py` |
 | 12 | `lesson12_vision` | headless (false), rviz (false) | `ros2 run simple_arm_vision check_vision` |
 | 13 | `lesson13_pick` | headless (false), rviz (false), run_pick (false) | `run_pick:=true` runs one pick and place, then stops everything |
-Every file also has `force` (false): see the guard in `docs/BRINGUP.md`.
+Every file also has `force` (false): see the guard in `docs/01_overview_architecture.md`.
 
 ## Status
 See `CLAUDE.md` (Status, bringup entry) for what was tested and what was not.

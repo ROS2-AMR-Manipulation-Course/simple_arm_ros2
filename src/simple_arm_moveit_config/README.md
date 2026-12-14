@@ -1,6 +1,6 @@
 # simple_arm_moveit_config
 
-MoveIt 2 config, launch and lesson scripts (Lessons 5-10). Details: `docs/SIMPLE_ARM_MOVEIT_CONFIG.md`.
+MoveIt 2 config, launch and lesson scripts (Lessons 5-10). Details: `docs/05_planning_collision.md`.
 
 ```bash
 source /opt/ros/jazzy/setup.bash && source ~/work_ros2/simple_arm_ws/install/setup.bash
@@ -10,11 +10,11 @@ ros2 run simple_arm_moveit_config check_moveit.py                   # expect ALL
 ```
 Group `arm` (`base_link` -> `tool_tcp`), 5 named states (`home`, `ready`, `left`, `right`, `forward`).
 
-Lesson 6: `ros2 run simple_arm_moveit_config check_planning.py` (same launch as above). Explained in `docs/PLANNING_BASICS.md`.
-Lesson 7: `ros2 run simple_arm_moveit_config check_ik.py` with `demo.launch.py rviz:=false [kinematics:=kdl|pick_ik]`. Explained in `docs/IK_AND_SINGULARITIES.md`.
-Lesson 8: `ros2 run simple_arm_moveit_config check_cartesian.py` (same launch, plans only). Explained in `docs/CARTESIAN_MOTION.md`.
-Lesson 9: `ros2 launch simple_arm_moveit_config script.launch.py script:=go_a_b_home.py cycles:=3` (arm MOVES) and `ros2 run simple_arm_moveit_config check_scripting.py`, with the demo running. Explained in `docs/SCRIPTING.md`.
-Lesson 10: `bash scripts/regenerate_matrix.sh` after any design change, then `bash scripts/run_all_checks.sh --build` (all checks, the arm moves; use a private `ROS_DOMAIN_ID` if another ROS system runs). Explained in `docs/CUSTOMIZE.md`. Regenerate the collision matrix after any model change (see the doc).
+Lesson 6: `ros2 run simple_arm_moveit_config check_planning.py` (same launch as above). Explained in `docs/05_planning_collision.md`.
+Lesson 7: `ros2 run simple_arm_moveit_config check_ik.py` with `demo.launch.py rviz:=false [kinematics:=kdl|pick_ik]`. Explained in `docs/04_kinematics.md`.
+Lesson 8: `ros2 run simple_arm_moveit_config check_cartesian.py` (same launch, plans only). Explained in `docs/05_planning_collision.md`.
+Lesson 9: `ros2 launch simple_arm_moveit_config script.launch.py script:=go_a_b_home.py cycles:=3` (arm MOVES) and `ros2 run simple_arm_moveit_config check_scripting.py`, with the demo running. Explained in `docs/05_planning_collision.md`.
+Lesson 10: `bash scripts/regenerate_matrix.sh` after any design change, then `bash scripts/run_all_checks.sh --build` (all checks, the arm moves; use a private `ROS_DOMAIN_ID` if another ROS system runs). Explained in `docs/02_robot_description.md`. Regenerate the collision matrix after any model change (see the doc).
 
 ## Status
 - TESTED (local PC, fake hardware): build; `check_moveit.py` 13/13 (FK, OMPL, Pilz PTP, execute home<->ready, FK == TF, obstacle, joint_1 speed = joint.yaml); RViz MotionPlanning panel opens with group `arm`; collision matrix sampled (3000 states).
@@ -25,5 +25,5 @@ Lesson 10: `bash scripts/regenerate_matrix.sh` after any design change, then `ba
 - TESTED (Lesson 10): longer arm (joint_3 0.35, joint_4 0.30): collision matrix regenerated (identical), `run_all_checks.sh` 8/8 PASS on the longer arm and on the original arm; checks now take reach, inner limit and home height from `joint.yaml`. Found: Lesson 7 distance rule is necessary, not sufficient (joint_5 limit); the longer arm has a bigger inner dead zone.
 - UNVERIFIED: clicking Plan & Execute in the RViz panel; Gazebo (Lesson 11). Acceleration and Cartesian limits are PLACEHOLDERS.
 
-Gripper (optional): `ros2 launch simple_arm_moveit_config demo.launch.py gripper:=true` loads `config/simple_arm_gripper.srdf` (group `gripper`, states open/closed, collision matrix with fingers); check `ros2 run simple_arm_moveit_config check_gripper_moveit.py`. MoveIt plans, collision-checks and executes the gripper (`config/moveit_controllers_gripper.yaml`); see `docs/GRIPPER_PLACEHOLDER.md`.
+Gripper (optional): `ros2 launch simple_arm_moveit_config demo.launch.py gripper:=true` loads `config/simple_arm_gripper.srdf` (group `gripper`, states open/closed, collision matrix with fingers); check `ros2 run simple_arm_moveit_config check_gripper_moveit.py`. MoveIt plans, collision-checks and executes the gripper (`config/moveit_controllers_gripper.yaml`); see `docs/07_gripper.md`.
 

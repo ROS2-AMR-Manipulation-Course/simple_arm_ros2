@@ -100,6 +100,7 @@ The IRB 1200 is far bigger than our teaching arm. Take the structure, not the si
 10. Each new terminal needs `source /opt/ros/jazzy/setup.bash && source ~/work_ros2/simple_arm_ws/install/setup.bash`.
 
 ## Status
+- Docs reorganised (on request): `docs/` now holds 8 lesson pages (`01_overview_architecture.md` ... `08_task_constructor.md`) plus `README.md`. Older entries below name the previous files (in git history before this change). Teaching lesson numbers in `docs/` (1-8) differ from the build lesson numbers (0-13) used here. `08_task_constructor.md` is concepts only: no MTC code exists.
 - Lesson 0: done (Ubuntu 24.04.5, ROS_DISTRO=jazzy, Gazebo Sim 8.15 Harmonic, MoveIt/ros2_control/xacro installed; talker/listener not run: UNVERIFIED)
 - Package change: `simple_arm_demos` removed. `simple_arm_vision` is a separate package placed right after `simple_arm_sim` in the build order (Lesson 12). Lesson scripts go in `simple_arm_moveit_config/scripts/`.
 - Lesson 1: package `simple_arm_description` created; look redesigned to match `robot_arm_labeled_final.png` (black joint drums, yellow arm, white flange ring only (gripper removed), red tool_tcp; extra colors are cosmetic child links `<link>_<color>`). TESTED on local PC: colcon build, xacro, check_urdf, display.launch.py without warnings, `tf2_echo base_link tool_tcp` z = 0.820 (tool_tcp offset changed 0.10 -> 0.02, height 0.90 -> 0.82), RViz render of a bent pose. UNVERIFIED: joint sliders, Gazebo look.

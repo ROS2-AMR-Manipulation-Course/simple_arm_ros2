@@ -6,7 +6,7 @@
   3. descend in 1 cm steps (IK waypoints on a vertical line), close: the fingers must STALL on the cube (object held)
   4. attach the cube to the arm in the MoveIt planning scene, lift, carry, lower, open, detach, retreat, go home
 Arm motion = IK from MoveIt (/compute_ik) + joint trajectories to the controller; Gazebo is the plant.
-Needs: sim.launch.py gripper:=true, move_group.launch.py use_sim_time:=true, vision.launch.py (see docs/PICK_AND_PLACE.md).
+Needs: sim.launch.py gripper:=true, move_group.launch.py use_sim_time:=true, vision.launch.py (see docs/07_gripper.md).
 Usage: ros2 run simple_arm_vision pick_cube [--place X Y]
 """
 import math
@@ -35,7 +35,7 @@ from simple_arm_vision.geometry import tool_down_quat            # noqa: E402
 
 JOINTS = [f"joint_{i}" for i in range(1, 7)]
 LEFT = "finger_left_joint"
-OPEN = 0.03                       # finger opening for "open" (joint limit is 0.035, see docs/GRIPPER_PLACEHOLDER.md)
+OPEN = 0.03                       # finger opening for "open" (joint limit is 0.035, see docs/07_gripper.md)
 SEEDS = [[0, 0.5, 0.5, 0, 0.5, 0], [0, 0.3, 0.8, 0, 0.5, 0], [0, 0.6, 0.3, 0, 0.8, 0]]
 
 

@@ -27,7 +27,7 @@ from moveit_msgs.srv import GetPlanningScene
 from simple_arm_vision.pick_cube import Picker, pick_and_place
 
 PLACE = (0.42, 0.15)                    # where the cube is put down (base_link x, y)
-REGION = {"x": (0.38, 0.45), "y": (-0.20, -0.02), "yaw": (-0.7, 0.7)}    # random cube poses: inside the tool-down reach (docs/PICK_AND_PLACE.md)
+REGION = {"x": (0.38, 0.45), "y": (-0.20, -0.02), "yaw": (-0.7, 0.7)}    # random cube poses: inside the tool-down reach (docs/07_gripper.md)
 fails = []
 
 

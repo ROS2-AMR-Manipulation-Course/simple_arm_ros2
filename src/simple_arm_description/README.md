@@ -9,21 +9,21 @@ Xacro model of the simple 6-DOF teaching arm (Lessons 1-3). Template: `rb3_descr
 - Masses, efforts and velocities are PLACEHOLDERS, not hardware data.
 
 ## Lesson 4: ros2_control block
-Optional placeholder gripper: `robots/gripper.xacro` + `gripper_*`/`finger_*` entries in joint.yaml/link.yaml, built only with `gripper:=true` (see `docs/GRIPPER_PLACEHOLDER.md`; `check_model.py --gripper`; fingers 0..0.035 m, open command 0.03).
+Optional placeholder gripper: `robots/gripper.xacro` + `gripper_*`/`finger_*` entries in joint.yaml/link.yaml, built only with `gripper:=true` (see `docs/07_gripper.md`; `check_model.py --gripper`; fingers 0..0.035 m, open command 0.03).
 
-`robots/simple_arm.ros2_control.xacro` (`mode:=fake` mock_components, default; `mode:=sim controllers_file:=<abs path>` gz_ros2_control, Lesson 11; any other mode fails loudly; joints joint_1..6). Used by `simple_arm_control`; see `docs/SIMPLE_ARM_CONTROL.md`.
+`robots/simple_arm.ros2_control.xacro` (`mode:=fake` mock_components, default; `mode:=sim controllers_file:=<abs path>` gz_ros2_control, Lesson 11; any other mode fails loudly; joints joint_1..6). Used by `simple_arm_control`; see `docs/06_controllers_trajectories.md`.
 
 ## Lesson 3: physical properties
 ```bash
 ros2 run simple_arm_description check_model.py   # load (xacro, check_urdf, gz sdf -k), inertia, limits, gravity torque
 ```
-Explained in `docs/PHYSICAL_PROPERTIES.md`. `robots/inertia.xacro` holds the inertia macros. Root link is a massless `world` (fixed `world_joint` to `base_link`).
+Explained in `docs/02_robot_description.md`. `robots/inertia.xacro` holds the inertia macros. Root link is a massless `world` (fixed `world_joint` to `base_link`).
 
 ## Lesson 2: FK check
 ```bash
 ros2 launch simple_arm_description fk_check.launch.py   # 5 poses, hand formula vs TF, PASS within 1 mm
 ```
-Worksheet: `docs/FK_WORKSHEET.md`. Script: `scripts/fk_check.py`.
+Worksheet: `docs/04_kinematics.md`. Script: `scripts/fk_check.py`.
 
 ## Check (Lesson 1)
 ```bash

@@ -1,6 +1,6 @@
 # simple_arm_vision
 
-ArUco cube detection for the simple arm (Lesson 12): camera image to cube pose in `base_link` (image timestamp), cube in the MoveIt planning scene. Details: `docs/VISION_ARUCO.md`, `docs/SIMPLE_ARM_VISION.md`.
+ArUco cube detection for the simple arm (Lesson 12): camera image to cube pose in `base_link` (image timestamp), cube in the MoveIt planning scene. Details: `docs/03_robot_simulation.md`, `docs/03_robot_simulation.md`.
 
 ```bash
 source /opt/ros/jazzy/setup.bash && source ~/work_ros2/simple_arm_ws/install/setup.bash
@@ -23,4 +23,4 @@ ros2 launch simple_arm_sim sim.launch.py headless:=true gripper:=true     # + mo
 ros2 run simple_arm_vision pick_cube            # one pick and place from the camera pose (the arm moves), RESULT: PASS
 ros2 run simple_arm_vision check_pick           # 10 runs from random cube places + empty-grasp test (moves the cube)
 ```
-Details: `docs/PICK_AND_PLACE.md`. The detector's `add_to_scene` parameter can be switched at run time (the pick script does it).
+Details: `docs/07_gripper.md`. The detector's `add_to_scene` parameter can be switched at run time (the pick script does it).
