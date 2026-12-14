@@ -7,7 +7,7 @@ Needs (same ROS_DOMAIN_ID and Gazebo partition):
   ros2 launch simple_arm_vision vision.launch.py
 The ARM MOVES and the CUBE IS MOVED in Gazebo (gz set_pose to a random place before every run; restored at the end).
 A run counts as a success only if Gazebo's own pose says: the cube ended within 2 cm of the place target, lying flat on the table.
-Usage: ros2 run simple_arm_vision check_pick [--runs 10] [--min 8] [--seed 1] [--partition NAME]
+Usage: ros2 run simple_arm_vision check_pick [--runs 10] [--min N (default 80 % of runs)] [--seed 1] [--partition NAME]
 """
 import math
 import os
@@ -76,7 +76,8 @@ def scene_names(pk):
 
 def main():
     arg = lambda name, default: type(default)(sys.argv[sys.argv.index(name) + 1]) if name in sys.argv else default      # noqa: E731
-    runs, need, seed, partition = arg("--runs", 10), arg("--min", 8), arg("--seed", 1), arg("--partition", "simple_arm_sim")
+    runs, seed, partition = arg("--runs", 10), arg("--seed", 1), arg("--partition", "simple_arm_sim")
+    need = arg("--min", (int(runs) * 8 + 9) // 10)      # default: 80 % of the runs, rounded up (8 of 10, 3 of 3)
     cell = yaml.safe_load(open(os.path.join(get_package_share_directory("simple_arm_sim"), "config", "cell.yaml")))
     edge, top = cell["cube"]["size"], cell["table"]["size"][2]
     rest_z = top + edge / 2
