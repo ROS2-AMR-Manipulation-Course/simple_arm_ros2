@@ -3,6 +3,11 @@
 Play TicTacToe against the arm in Gazebo (simulation only). Built step by step: 1 world (`simple_arm_sim`), **2 reach test**,
 3 move one piece, 4 board vision, 5 game logic, 6 game loop, 7 launch and lesson page.
 
+## Play
+```bash
+ros2 run simple_arm_tictactoe play.py --level easy      # starts the simulation itself; lesson: docs/09_tictactoe.md
+```
+
 ## Step 2: reach test (planning only, nothing moves)
 ```bash
 ros2 launch simple_arm_moveit_config demo.launch.py gripper:=true rviz:=false

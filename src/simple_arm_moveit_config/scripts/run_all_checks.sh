@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Lesson 10: run EVERY lesson check in order (1-9, 11, 12, 13, bringup) and print one summary table. The arm moves in steps 9.
-#   bash run_all_checks.sh [--build]        --build first rebuilds the seven packages (symlink install)
+#   bash run_all_checks.sh [--build]        --build first rebuilds the eight packages (symlink install)
 # Each step starts what it needs (fake hardware, move_group, Gazebo), runs the check, stops what it started (by PID / process group).
 # Logs: a new directory, printed at the end. Exit code 0 only if all steps pass.
 set -o pipefail
@@ -9,7 +9,7 @@ WS="${SIMPLE_ARM_WS:-$HOME/work_ros2/simple_arm_ws}"
 LOG="$(mktemp -d)"
 source /opt/ros/jazzy/setup.bash
 if [[ "${1:-}" == "--build" ]]; then
-  (cd "$WS" && colcon build --symlink-install --packages-select simple_arm_description simple_arm_control simple_arm_moveit_config simple_arm_sim simple_arm_vision simple_arm_bringup simple_arm_mtc 2>&1 | tail -1)
+  (cd "$WS" && colcon build --symlink-install --packages-select simple_arm_description simple_arm_control simple_arm_moveit_config simple_arm_sim simple_arm_vision simple_arm_bringup simple_arm_mtc simple_arm_tictactoe 2>&1 | tail -1)
 fi
 source "$WS/install/setup.bash"
 declare -a NAMES RESULTS
@@ -113,6 +113,19 @@ ros2 run simple_arm_bringup check_bringup.py > "$LOG/14_bringup.log" 2>&1;      
 ros2 launch simple_arm_mtc stack.launch.py headless:=true > "$LOG/15_mtc_stack.log" 2>&1 & PID=$!
 sleep 52
 ros2 run simple_arm_mtc check_mtc.py --runs "${MTC_RUNS:-10}" > "$LOG/15_mtc.log" 2>&1;   record "MTC pick and place (check_mtc)" "$LOG/15_mtc.log" "RESULT: PASS"
+stop $PID
+
+# TicTacToe: rules (no simulator), world + camera reading, then whole games (about 9 min, the arm moves)
+python3 -m pytest -q "$WS/src/simple_arm_tictactoe/test" > "$LOG/16_rules.log" 2>&1 && echo "RESULT: PASS" >> "$LOG/16_rules.log"
+record "TicTacToe rules (unit tests)" "$LOG/16_rules.log" "RESULT: PASS"
+ros2 launch simple_arm_sim sim.launch.py headless:=true gripper:=true world:=tictactoe > "$LOG/16_sim.log" 2>&1 & PID=$!
+sleep 30
+ros2 run simple_arm_sim check_tictactoe_world.py > "$LOG/16_world.log" 2>&1;          record "TicTacToe world (check_tictactoe_world)" "$LOG/16_world.log" "RESULT: PASS"
+ros2 run simple_arm_tictactoe check_board.py > "$LOG/16_board.log" 2>&1;              record "TicTacToe board reading (check_board)" "$LOG/16_board.log" "RESULT: PASS"
+stop $PID
+ros2 launch simple_arm_tictactoe tictactoe.launch.py headless:=true > "$LOG/17_stack.log" 2>&1 & PID=$!
+sleep 48
+ros2 run simple_arm_tictactoe check_game.py > "$LOG/17_game.log" 2>&1;                record "TicTacToe complete games (check_game)" "$LOG/17_game.log" "RESULT: PASS"
 stop $PID
 
 echo; echo "SUMMARY"; bad=0
