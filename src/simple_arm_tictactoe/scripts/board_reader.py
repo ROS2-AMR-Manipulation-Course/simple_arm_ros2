@@ -8,6 +8,7 @@ Usage: ros2 run simple_arm_tictactoe board_reader.py --ros-args -p use_sim_time:
 """
 import os
 import sys
+import time
 
 import cv2
 import numpy as np
@@ -41,6 +42,17 @@ class BoardReader(Node):
     def restart(self):
         """Forget earlier frames: the next stable reading comes from new pictures only."""
         self.recent, self.stable = [], None
+
+    def read(self, settle=1.0, timeout=10.0):
+        """A stable reading made from pictures taken after `settle` seconds, or None. Spins this node."""
+        end = time.time() + settle
+        while time.time() < end:
+            rclpy.spin_once(self, timeout_sec=0.05)
+        self.restart()
+        end = time.time() + timeout
+        while self.stable is None and time.time() < end:
+            rclpy.spin_once(self, timeout_sec=0.05)
+        return self.stable
 
     def on_image(self, msg):
         if self.K is None or msg.encoding != "rgb8":

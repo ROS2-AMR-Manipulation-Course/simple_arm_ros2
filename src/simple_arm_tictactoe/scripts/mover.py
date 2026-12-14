@@ -103,8 +103,16 @@ def set_piece(slot, xy, yaw=0.0):
     cfg, cell, _ = board.load()
     z = cell["table"]["size"][2] + cfg["piece"]["size"] / 2 + 0.0005
     req = f'name: "piece_{slot[0]}_{slot[1]}" position {{x: {xy[0]} y: {xy[1]} z: {z}}} orientation {{z: {math.sin(yaw / 2)} w: {math.cos(yaw / 2)}}}'
-    return "true" in _gz("service", "-s", f"/world/{cfg['world_name']}/set_pose", "--reqtype", "gz.msgs.Pose",
-                         "--reptype", "gz.msgs.Boolean", "--timeout", "3000", "--req", req)
+    # Gazebo now and then lets a call time out (measured: 1 in 300). Setting a pose twice is harmless: try again.
+    for attempt in range(3):
+        try:
+            if "true" in _gz("service", "-s", f"/world/{cfg['world_name']}/set_pose", "--reqtype", "gz.msgs.Pose",
+                             "--reptype", "gz.msgs.Boolean", "--timeout", "3000", "--req", req):
+                return True
+        except subprocess.TimeoutExpired:
+            pass
+        print(f"  (Gazebo did not answer set_pose for {slot}, attempt {attempt + 1} of 3)", flush=True)
+    return False
 
 
 def reset():

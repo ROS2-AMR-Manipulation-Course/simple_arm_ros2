@@ -45,3 +45,15 @@ colcon test --packages-select simple_arm_tictactoe             # or: python3 -m 
 `hard` = minimax, never loses (tested against every possible opponent play, both symbols, either side starting).
 `easy` = takes an immediate win, otherwise any free cell. `detect_move` turns a camera reading into your move and rejects
 illegal changes (two pieces, wrong colour, a piece moved). TESTED: 11 unit tests pass.
+
+## Step 6: play a game (Gazebo, the arm moves)
+```bash
+ros2 launch simple_arm_mtc stack.launch.py world:=tictactoe vision:=false     # wait ~50 s
+ros2 run simple_arm_tictactoe play.py --level easy --first you                # second terminal
+ros2 run simple_arm_tictactoe check_game.py                                   # instead: automatic games, RESULT: PASS
+```
+You are O (blue), the robot is X (red). Type a cell number: your piece appears there (instead of your hand), the camera
+reads it, then the arm places a red piece. `scripts/match.py` accepts a move only if the camera reads the expected board;
+otherwise the game stops with the reason. TESTED (headless, seed 2): 4 complete games, robot pieces within 0.4 mm, both
+injected faults noticed; `play.py` with typed input. Gazebo sometimes lets a `set_pose` call time out (1 in 300
+measured): retried. About 20 s per robot move.

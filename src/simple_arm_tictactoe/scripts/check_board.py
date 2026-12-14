@@ -70,16 +70,8 @@ class Reader:
         self.image = None
         self.node.create_subscription(Image, "/tictactoe/debug_image", lambda m: setattr(self, "image", m), 2)
 
-    def read(self, settle=1.0, timeout=10.0):
-        """A stable reading taken from pictures after `settle` seconds, or None."""
-        end = time.time() + settle
-        while time.time() < end:
-            rclpy.spin_once(self.node, timeout_sec=0.05)
-        self.node.restart()
-        end = time.time() + timeout
-        while self.node.stable is None and time.time() < end:
-            rclpy.spin_once(self.node, timeout_sec=0.05)
-        return self.node.stable
+    def read(self, settle=1.0):
+        return self.node.read(settle)
 
 
 def random_board(rng):
