@@ -21,4 +21,5 @@ ros2 run simple_arm_tictactoe check_move.py                                   # 
 ```
 `scripts/mover.py` runs the MTC pick and place for one piece, with the other pieces as collision objects. The check fills the
 board (9 moves) and judges from Gazebo. TESTED (headless): 9 of 9 within 0.4 mm of the cell centre, no neighbour moved.
+Between moves the arm waits low beside the table (`rest_joints` in `config/game.yaml`), not at `home`.
 The robot is told nominal positions; nothing is read from the camera yet (step 4).

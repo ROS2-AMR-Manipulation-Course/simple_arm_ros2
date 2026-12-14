@@ -28,6 +28,8 @@ def _setup(context):
     params = {k: float(v) for k, v in task.items()}
     if arg("obstacles"):                       # "x,y;x,y;..." : other cubes on the table
         params["obstacles"] = [float(v) for pair in arg("obstacles").split(";") for v in pair.split(",")]
+    if arg("end_joints"):                      # "j1,...,j6": wait there instead of at "home"
+        params["end_joints"] = [float(v) for v in arg("end_joints").split(",")]
     for name in ("place_x", "place_y", "open_position", "close_position"):
         if arg(name):
             params[name] = float(arg(name))
@@ -52,5 +54,6 @@ def generate_launch_description():
         d("place_x", "", "empty: task.yaml"), d("place_y", "", "empty: task.yaml"),
         d("cube_size", "", "empty: cell.yaml"), d("obstacles", "", 'other cubes: "x,y;x,y"'),
         d("open_position", "", "empty: task.yaml"), d("close_position", "", "empty: task.yaml"),
+        d("end_joints", "", 'six joint values "j1,...,j6" to end at; empty: home'),
         OpaqueFunction(function=_setup),
     ])

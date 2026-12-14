@@ -283,9 +283,20 @@ static mtc::Task createTask(const rclcpp::Node::SharedPtr& node)
     task.add(std::move(place));
   }
   {
-    auto s = std::make_unique<mtc::stages::MoveTo>("go home", sampling);
+    // where the arm waits afterwards: the SRDF state "home", or the joint values end_joints (6 numbers) if given
+    const bool custom = node->has_parameter("end_joints");
+    auto s = std::make_unique<mtc::stages::MoveTo>(custom ? "go to rest" : "go home", sampling);
     s->setGroup("arm");
-    s->setGoal("home");
+    if (custom)
+    {
+      const auto q = node->get_parameter("end_joints").as_double_array();
+      std::map<std::string, double> goal;
+      for (size_t i = 0; i < q.size(); ++i)
+        goal["joint_" + std::to_string(i + 1)] = q[i];
+      s->setGoal(goal);
+    }
+    else
+      s->setGoal("home");
     task.add(std::move(s));
   }
   return task;

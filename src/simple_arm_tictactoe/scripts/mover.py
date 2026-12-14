@@ -18,6 +18,7 @@ def move(piece_xy, target_xy, others, timeout=240):
            f"cube_size:={cfg['piece']['size']}", f"cube_x:={piece_xy[0]:.4f}", f"cube_y:={piece_xy[1]:.4f}",
            f"place_x:={target_xy[0]:.4f}", f"place_y:={target_xy[1]:.4f}",
            f"open_position:={game['open_position']}", f"close_position:={game['close_position']}"]
+    cmd.append("end_joints:=" + ",".join(str(v) for v in game["rest_joints"]))
     if others:
         cmd.append("obstacles:=" + ";".join(f"{x:.4f},{y:.4f}" for x, y in others))
     try:
@@ -26,6 +27,39 @@ def move(piece_xy, target_xy, others, timeout=240):
         return "RESULT: FAIL timeout"
     lines = [line for line in (out.stdout + out.stderr).splitlines() if "RESULT:" in line]
     return "RESULT:" + lines[-1].split("RESULT:", 1)[1] if lines else "RESULT: FAIL no result line"
+
+
+def go_rest(seconds=4.0):
+    """Drive the arm to the waiting position with one joint trajectory (no collision checking: use it from home, when a
+    game starts). The arm MOVES. True if the controller reports success."""
+    import rclpy
+    from control_msgs.action import FollowJointTrajectory
+    from rclpy.action import ActionClient
+    from trajectory_msgs.msg import JointTrajectoryPoint
+
+    q = [float(v) for v in board.load()[2]["rest_joints"]]
+    rclpy.init()
+    node = rclpy.create_node("tictactoe_rest")
+    try:
+        client = ActionClient(node, FollowJointTrajectory, "/joint_trajectory_controller/follow_joint_trajectory")
+        if not client.wait_for_server(timeout_sec=10.0):
+            return False
+        goal = FollowJointTrajectory.Goal()
+        goal.trajectory.joint_names = [f"joint_{i}" for i in range(1, 7)]
+        point = JointTrajectoryPoint(positions=q, velocities=[0.0] * 6)
+        point.time_from_start.sec = int(seconds)
+        goal.trajectory.points = [point]
+        sent = client.send_goal_async(goal)
+        rclpy.spin_until_future_complete(node, sent, timeout_sec=10.0)
+        handle = sent.result()
+        if handle is None or not handle.accepted:
+            return False
+        done = handle.get_result_async()
+        rclpy.spin_until_future_complete(node, done, timeout_sec=seconds + 20.0)
+        return done.result() is not None and done.result().result.error_code == 0
+    finally:
+        node.destroy_node()
+        rclpy.shutdown()
 
 
 def _gz(*args, timeout=12):

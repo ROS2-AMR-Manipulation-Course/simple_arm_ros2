@@ -1,4 +1,8 @@
 # How the arm handles pieces. Board, pieces and supply slots live in simple_arm_sim/config/tictactoe.yaml.
 open_position: 0.022     # m per finger: 4.4 cm gap for a 3 cm piece, 6.8 cm outside. Wider fingers hit the next piece.
 close_position: 0.010    # m per finger. A 3 cm piece stops the finger at about 0.015, so this squeezes it.
+# Where the arm waits between moves: tool down, low over the front of the table at x = 0.26, y = 0 (fingertips about
+# 9 cm above it), on the robot's side of the board so the overhead camera still sees every cell and supply slot.
+# Joint values joint_1..joint_6, rad.
+rest_joints: [0.0, -0.133, 1.712, 0.0, 1.562, 0.0]
 approach: 0.06           # m, straight down onto a piece and straight up again

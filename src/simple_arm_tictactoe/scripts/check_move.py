@@ -33,6 +33,7 @@ def main():
         print("  FAIL  no pieces in Gazebo: start stack.launch.py world:=tictactoe vision:=false first")
         sys.exit(1)
     mover.reset()
+    check(mover.go_rest(), "arm at the waiting position beside the table")
     time.sleep(3.0)
     where = {s: spots[s] for s in spots if not s.startswith("cell")}      # what the robot believes
     worst_target = worst_other = 0.0
