@@ -126,10 +126,25 @@ static bool setupScene(const rclcpp::Node::SharedPtr& node, const Cube& cube)
   const auto table_xy = node->get_parameter("table_xy").as_double_array();
   const auto cam = node->get_parameter("camera_xyz").as_double_array();
   const double edge = param(node, "cube_size");
-  return psi.applyCollisionObjects(
-      { box("table", table, table_xy[0], table_xy[1], table[2] / 2, 0.0),
-        box("camera", { 0.08, 0.08, 0.08 }, cam[0], cam[1], cam[2] + 0.02, 0.0),  // a little above the lens
-        box("cube", { edge, edge, edge }, cube.x, cube.y, cube.z, cube.yaw) });
+  std::vector<std::string> stale;  // other objects of an earlier run
+  for (const auto& id : psi.getKnownObjectNames())
+    if (id.rfind("other_", 0) == 0)
+      stale.push_back(id);
+  if (!stale.empty())
+    psi.removeCollisionObjects(stale);
+  std::vector<moveit_msgs::msg::CollisionObject> objects{
+    box("table", table, table_xy[0], table_xy[1], table[2] / 2, 0.0),
+    box("camera", { 0.08, 0.08, 0.08 }, cam[0], cam[1], cam[2] + 0.02, 0.0),  // a little above the lens
+    box("cube", { edge, edge, edge }, cube.x, cube.y, cube.z, cube.yaw)
+  };
+  // optional: more cubes of the same size lying on the table, to be avoided: [x1, y1, x2, y2, ...]
+  if (node->has_parameter("obstacles"))
+  {
+    const auto xy = node->get_parameter("obstacles").as_double_array();
+    for (size_t i = 0; i + 1 < xy.size(); i += 2)
+      objects.push_back(box("other_" + std::to_string(i / 2), { edge, edge, edge }, xy[i], xy[i + 1], cube.z, 0.0));
+  }
+  return psi.applyCollisionObjects(objects);
 }
 
 static mtc::Task createTask(const rclcpp::Node::SharedPtr& node)

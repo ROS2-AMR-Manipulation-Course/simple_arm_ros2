@@ -26,14 +26,16 @@ def _setup(context):
               .planning_pipelines(pipelines=["ompl"], default_planning_pipeline="ompl")
               .to_moveit_configs())
     params = {k: float(v) for k, v in task.items()}
-    for name in ("place_x", "place_y"):
+    if arg("obstacles"):                       # "x,y;x,y;..." : other cubes on the table
+        params["obstacles"] = [float(v) for pair in arg("obstacles").split(";") for v in pair.split(",")]
+    for name in ("place_x", "place_y", "open_position", "close_position"):
         if arg(name):
             params[name] = float(arg(name))
     params.update({
         "execute": flag("execute"), "use_vision": flag("use_vision"), "keep_alive": flag("keep_alive"),
         "use_sim_time": flag("use_sim_time"),
         "cube_x": float(arg("cube_x") or cell["cube"]["xy"][0]), "cube_y": float(arg("cube_y") or cell["cube"]["xy"][1]),
-        "cube_yaw": float(arg("cube_yaw")), "cube_size": float(cell["cube"]["size"]),
+        "cube_yaw": float(arg("cube_yaw")), "cube_size": float(arg("cube_size") or cell["cube"]["size"]),
         "table_size": [float(v) for v in cell["table"]["size"]], "table_xy": [float(v) for v in cell["table"]["xy"]],
         "camera_xyz": [float(v) for v in cell["camera"]["xyz"]],
     })
@@ -48,5 +50,7 @@ def generate_launch_description():
         d("use_vision", "false", "cube pose from /vision/cube_pose"), d("keep_alive", "false", "stay up for RViz"),
         d("cube_x", "", "empty: cell.yaml"), d("cube_y", "", "empty: cell.yaml"), d("cube_yaw", "0.0"),
         d("place_x", "", "empty: task.yaml"), d("place_y", "", "empty: task.yaml"),
+        d("cube_size", "", "empty: cell.yaml"), d("obstacles", "", 'other cubes: "x,y;x,y"'),
+        d("open_position", "", "empty: task.yaml"), d("close_position", "", "empty: task.yaml"),
         OpaqueFunction(function=_setup),
     ])
