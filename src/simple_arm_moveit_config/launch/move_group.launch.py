@@ -22,7 +22,7 @@ def _setup(context):
            .robot_description_semantic(file_path="config/simple_arm_gripper.srdf" if grip else "config/simple_arm.srdf")
            .robot_description_kinematics(file_path=kin_file)
            .joint_limits(file_path="config/joint_limits.yaml")
-           .trajectory_execution(file_path="config/moveit_controllers.yaml")
+           .trajectory_execution(file_path="config/moveit_controllers_gripper.yaml" if grip else "config/moveit_controllers.yaml")
            .pilz_cartesian_limits(file_path="config/pilz_cartesian_limits.yaml")
            .planning_pipelines(pipelines=["ompl", "pilz_industrial_motion_planner"], default_planning_pipeline="ompl")
            .to_moveit_configs())

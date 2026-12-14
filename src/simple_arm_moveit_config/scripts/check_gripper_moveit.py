@@ -1,8 +1,7 @@
 #!/usr/bin/env python3
 """Gripper in MoveIt: group `gripper`, states open/closed, end effector, collision model with fingers.
 Needs: ros2 launch simple_arm_moveit_config demo.launch.py rviz:=false gripper:=true   (fake hardware)
-Plans only (plan_only=True): MoveIt cannot execute the gripper because moveit_simple_controller_manager (Jazzy) talks
-control_msgs/GripperCommand and our controller is ParallelGripperCommand: the scripts keep using /gripper_controller/gripper_cmd.
+The last step EXECUTES through MoveIt: gripper_controller serves control_msgs/GripperCommand, which MoveIt's controller manager drives.
 Expected: RESULT: PASS."""
 import sys
 import time
@@ -16,6 +15,7 @@ from moveit_msgs.srv import ApplyPlanningScene, GetStateValidity
 from rclpy.action import ActionClient
 from rclpy.node import Node
 from rclpy.qos import DurabilityPolicy, QoSProfile, ReliabilityPolicy
+from sensor_msgs.msg import JointState
 from shape_msgs.msg import SolidPrimitive
 from std_msgs.msg import String
 
@@ -34,6 +34,8 @@ class T(Node):
     def __init__(self):
         super().__init__("check_gripper_moveit")
         self.srdf = None
+        self.pos = {}
+        self.create_subscription(JointState, "/joint_states", lambda m: self.pos.update(zip(m.name, m.position)), 10)
         self.create_subscription(String, "/robot_description_semantic", lambda m: setattr(self, "srdf", m.data),
                                  QoSProfile(depth=1, durability=DurabilityPolicy.TRANSIENT_LOCAL, reliability=ReliabilityPolicy.RELIABLE))
         self.valid = self.create_client(GetStateValidity, "/check_state_validity")
@@ -73,7 +75,7 @@ class T(Node):
         ps.world.collision_objects = [o]
         self.wait(self.scene.call_async(ApplyPlanningScene.Request(scene=ps)))
 
-    def plan(self, group, joints):
+    def plan(self, group, joints, execute=False):
         req = MotionPlanRequest(group_name=group, planner_id="", num_planning_attempts=1, allowed_planning_time=5.0,
                                 max_velocity_scaling_factor=0.5, max_acceleration_scaling_factor=0.5)
         c = Constraints()
@@ -81,7 +83,7 @@ class T(Node):
             c.joint_constraints.append(JointConstraint(joint_name=n, position=float(v), tolerance_above=1e-3, tolerance_below=1e-3, weight=1.0))
         req.goal_constraints = [c]
         goal = MoveGroup.Goal(request=req)
-        goal.planning_options.plan_only = True
+        goal.planning_options.plan_only = not execute
         gh = self.wait(self.mg.send_goal_async(goal))
         if gh is None or not gh.accepted:
             return None
@@ -137,6 +139,17 @@ def main():
               f"group gripper plans to {name} ({goal} m)" + (f", {len(r.result.planned_trajectory.joint_trajectory.points)} points" if ok else ""))
     r = t.plan("arm", {"joint_2": 0.4, "joint_3": 0.4, "joint_5": 0.4})
     check(r is not None and r.result.error_code.val == 1, "group arm still plans with the gripper attached")
+
+    print("execution through MoveIt (the fingers MOVE, fake hardware)")
+    for goal, name in ((0.03, "open"), (0.0, "closed")):
+        r = t.plan("gripper", {"finger_left_joint": goal}, execute=True)
+        code = None if r is None else r.result.error_code.val
+        end = time.time() + 1.0
+        while time.time() < end:
+            rclpy.spin_once(t, timeout_sec=0.05)
+        left, right = t.pos.get("finger_left_joint", 9.0), t.pos.get("finger_right_joint", 9.0)
+        check(code == 1 and abs(left - goal) < 3e-3 and abs(right - goal) < 3e-3,
+              f"MoveIt executes {name}: error_code {code}, fingers {left:.4f} / {right:.4f} m (goal {goal})")
 
     t.destroy_node()
     rclpy.shutdown()

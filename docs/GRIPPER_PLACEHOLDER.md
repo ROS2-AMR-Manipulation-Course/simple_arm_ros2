@@ -18,8 +18,8 @@ ros2 launch simple_arm_description display.launch.py gripper:=true           # R
 ```
 Open / close by hand (any terminal, gripper running):
 ```bash
-ros2 action send_goal /gripper_controller/gripper_cmd control_msgs/action/ParallelGripperCommand "{command: {name: [finger_left_joint], position: [0.03]}}"   # open
-ros2 action send_goal /gripper_controller/gripper_cmd control_msgs/action/ParallelGripperCommand "{command: {name: [finger_left_joint], position: [0.0]}}"    # close
+ros2 action send_goal /gripper_controller/gripper_cmd control_msgs/action/GripperCommand "{command: {position: 0.03}}"   # open
+ros2 action send_goal /gripper_controller/gripper_cmd control_msgs/action/GripperCommand "{command: {position: 0.0}}"   # close
 ```
 
 ## Design (numbers in `joint.yaml` / `link.yaml`, names `gripper_*`, `finger_*`; all masses, efforts, velocities, damping, friction are PLACEHOLDERS)
@@ -35,8 +35,8 @@ link_6 --(fixed, z 0.02)--> gripper_base  (black palm 40 x 90 x 30 mm)
 - Fingers have contact friction mu = 1.0 in Gazebo (`gripper_friction` in link.yaml, PLACEHOLDER, not measured).
 
 ## Controller
-`gripper_controller`, type `parallel_gripper_action_controller/GripperActionController` (package `parallel_gripper_controller`). It drives ONE joint, `finger_left_joint`; `finger_right_joint` follows through the URDF `<mimic>` tag (state interfaces only, no command interface).
-- Action `/gripper_controller/gripper_cmd`, type `control_msgs/action/ParallelGripperCommand`. Goal: `command.name=[finger_left_joint]`, `command.position=[opening in m]`. Result: `reached_goal`, `stalled`.
+`gripper_controller`, type `position_controllers/GripperActionController` (package `gripper_controllers`). It drives ONE joint, `finger_left_joint`; `finger_right_joint` follows through the URDF `<mimic>` tag (state interfaces only, no command interface).
+- Action `/gripper_controller/gripper_cmd`, type `control_msgs/action/GripperCommand`. Goal: `command.position` = opening of one finger in m. Result: `position`, `reached_goal`, `stalled`. (It was `ParallelGripperCommand` before; changed because MoveIt can only drive `GripperCommand`.)
 - **How to read the result:** `reached_goal=True` = the fingers got where you asked. `stalled=True` with `reached_goal=False` = **something stopped the fingers: an object is gripped** (`allow_stalling: true`). Closing on nothing gives `reached_goal=True` and fingers at 0: that is how a script knows the grasp missed.
 - In `controllers_fake.yaml` and `sim_controllers.yaml`; **spawned only with `gripper:=true`**. `goal_tolerance` and `stall_*` are PLACEHOLDERS.
 
@@ -78,7 +78,7 @@ Start: `ros2 launch simple_arm_moveit_config demo.launch.py rviz:=false gripper:
 - Group `gripper` = joint `finger_left_joint` (`finger_right_joint` is passive and follows by mimic), states `open` 0.03 and `closed` 0.0, end effector `gripper` on `link_6`. Group `arm` (base_link to tool_tcp) is unchanged; its tip stays `tool_tcp`, the fingertip centre `gripper_tcp` is 0.075 m beyond.
 - Collision matrix with fingers sampled over arm joints and finger opening: `gripper_base` vs `link_3` collides in 6 % of random poses and is kept. The two fingers touch at 0.0 (0 mm gap), so that pair is allowed on purpose (reason `User`).
 - `config/ompl_planning.yaml` needs an entry per planning group (`gripper:`), and `config/joint_limits.yaml` needs an acceleration for `finger_left_joint` (PLACEHOLDER): without it the time parameterisation failed with a bare `FAILURE` (error code 99999) although OMPL had found a path.
-- **MoveIt cannot EXECUTE the gripper here.** `moveit_simple_controller_manager` in Jazzy talks `control_msgs/GripperCommand`; our `gripper_controller` serves `ParallelGripperCommand`. So `moveit_controllers.yaml` is unchanged, MoveIt plans and checks collisions for the gripper (`plan_only`), and the scripts still send `/gripper_controller/gripper_cmd`. Switching to `position_controllers/GripperActionController` (GripperCommand, exists in `gripper_controllers`) would allow execution but means changing the controller, the two controller YAMLs and three checks: NOT done.
-- Check: `ros2 run simple_arm_moveit_config check_gripper_moveit.py` (needs the demo above). Expected `RESULT: PASS`: SRDF group/states/end effector, open and closed valid, a 5 cm cube at `gripper_tcp` is free with open fingers and in collision with closed fingers (contact with the finger links), plans for group `gripper` and group `arm`.
+- **MoveIt executes the gripper** through `config/moveit_controllers_gripper.yaml` (loaded only with `gripper:=true`; arm entry identical to `moveit_controllers.yaml`, plus `gripper_controller` as `GripperCommand`). The lesson scripts still send the action directly, because they need the `stalled` flag to know whether a cube is held.
+- Check: `ros2 run simple_arm_moveit_config check_gripper_moveit.py` (needs the demo above). Expected `RESULT: PASS`: SRDF group/states/end effector, open and closed valid, a 5 cm cube at `gripper_tcp` is free with open fingers and in collision with closed fingers (contact with the finger links), plans for group `gripper` and group `arm`, and MoveIt executes open and closed (fingers checked on `/joint_states`).
 - Found: three demos left running from my earlier attempts (the launch was started with `setsid ... &`, whose `$!` is the already-exited parent) answered the same services and made validity look random (7 of 40 identical requests) and `/move_action` show "more than one action server". After stopping them the result was deterministic. Lesson: one `move_group` per ROS domain.
 

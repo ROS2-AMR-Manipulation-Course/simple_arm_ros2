@@ -18,7 +18,7 @@ import rclpy
 import yaml
 from ament_index_python.packages import get_package_share_directory
 from builtin_interfaces.msg import Duration
-from control_msgs.action import FollowJointTrajectory, ParallelGripperCommand
+from control_msgs.action import FollowJointTrajectory, GripperCommand
 from geometry_msgs.msg import Pose
 from moveit_msgs.msg import MoveItErrorCodes
 from rclpy.action import ActionClient
@@ -62,7 +62,7 @@ class Grasp(Arm):
         self.q = {}
         self.create_subscription(JointState, "/joint_states", lambda m: self.q.update(dict(zip(m.name, m.position))), 10)
         self.jtc = ActionClient(self, FollowJointTrajectory, "/joint_trajectory_controller/follow_joint_trajectory")
-        self.grip = ActionClient(self, ParallelGripperCommand, "/gripper_controller/gripper_cmd")
+        self.grip = ActionClient(self, GripperCommand, "/gripper_controller/gripper_cmd")
 
     def spin(self, secs):
         t0 = time.time()
@@ -93,9 +93,8 @@ class Grasp(Arm):
         return r.result.error_code if r else -998
 
     def gripper(self, opening):
-        g = ParallelGripperCommand.Goal()
-        g.command.name = [LEFT]
-        g.command.position = [float(opening)]
+        g = GripperCommand.Goal()
+        g.command.position = float(opening)
         h = self.wait(self.grip.send_goal_async(g), 10)
         if h is None or not h.accepted:
             return None

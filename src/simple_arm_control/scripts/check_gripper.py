@@ -2,7 +2,7 @@
 """Gripper check: gripper_controller active, open / partial / over-limit goals, the mimic finger follows, the arm still moves.
 
 Needs the fake bring-up WITH the gripper:  ros2 launch simple_arm_control fake.launch.py rviz:=false gripper:=true
-Sends goals to /gripper_controller/gripper_cmd (control_msgs/action/ParallelGripperCommand) and ends with the gripper closed.
+Sends goals to /gripper_controller/gripper_cmd (control_msgs/action/GripperCommand) and ends with the gripper closed.
 Finger limits come from the URDF (joint.yaml), not from this file. The fake gripper has no physics: it copies the command.
 """
 import sys
@@ -11,7 +11,7 @@ import xml.etree.ElementTree as ET
 
 import rclpy
 from builtin_interfaces.msg import Duration
-from control_msgs.action import FollowJointTrajectory, ParallelGripperCommand
+from control_msgs.action import FollowJointTrajectory, GripperCommand
 from controller_manager_msgs.srv import ListControllers
 from rclpy.action import ActionClient
 from rclpy.node import Node
@@ -40,7 +40,7 @@ class Check(Node):
         self.create_subscription(JointState, "/joint_states", self.on_js, 10)
         self.create_subscription(String, "/robot_description", lambda m: setattr(self, "urdf", m.data),
                                  QoSProfile(depth=1, durability=DurabilityPolicy.TRANSIENT_LOCAL))
-        self.grip = ActionClient(self, ParallelGripperCommand, "/gripper_controller/gripper_cmd")
+        self.grip = ActionClient(self, GripperCommand, "/gripper_controller/gripper_cmd")
         self.arm = ActionClient(self, FollowJointTrajectory, "/joint_trajectory_controller/follow_joint_trajectory")
         self.lc = self.create_client(ListControllers, "/controller_manager/list_controllers")
 
@@ -59,10 +59,9 @@ class Check(Node):
         return fut.result() if fut.done() else None
 
     def move(self, opening):
-        """Send a ParallelGripperCommand; returns (reached_goal, stalled, final position) or None."""
-        g = ParallelGripperCommand.Goal()
-        g.command.name = [LEFT]
-        g.command.position = [float(opening)]
+        """Send a GripperCommand; returns (reached_goal, stalled, final position) or None."""
+        g = GripperCommand.Goal()
+        g.command.position = float(opening)
         h = self.wait(self.grip.send_goal_async(g))
         if h is None or not h.accepted:
             return None
@@ -70,7 +69,7 @@ class Check(Node):
         if res is None:
             return None
         self.spin(0.3)
-        return res.result.reached_goal, res.result.stalled, res.result.state.position
+        return res.result.reached_goal, res.result.stalled, res.result.position
 
 
 def main():

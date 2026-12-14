@@ -18,7 +18,7 @@ import numpy as np
 import rclpy
 from ament_index_python.packages import get_package_share_directory
 from builtin_interfaces.msg import Duration
-from control_msgs.action import FollowJointTrajectory, ParallelGripperCommand
+from control_msgs.action import FollowJointTrajectory, GripperCommand
 from geometry_msgs.msg import Pose, PoseStamped
 from moveit_msgs.msg import AttachedCollisionObject, CollisionObject, MoveItErrorCodes, PlanningScene
 from moveit_msgs.srv import ApplyPlanningScene
@@ -51,7 +51,7 @@ class Picker(Arm):
         self.create_subscription(JointState, "/joint_states", lambda m: self.q.update(dict(zip(m.name, m.position))), 10)
         self.create_subscription(PoseStamped, "/vision/cube_pose", lambda m: self.cube_msgs.append(m), 10)
         self.jtc = ActionClient(self, FollowJointTrajectory, "/joint_trajectory_controller/follow_joint_trajectory")
-        self.grip = ActionClient(self, ParallelGripperCommand, "/gripper_controller/gripper_cmd")
+        self.grip = ActionClient(self, GripperCommand, "/gripper_controller/gripper_cmd")
         self.det_param = self.create_client(SetParameters, "/aruco_detector/set_parameters")
         cfg = os.path.join(get_package_share_directory("simple_arm_description"), "robots", "simple_arm", "joint.yaml")
         import yaml
@@ -97,9 +97,8 @@ class Picker(Arm):
 
     def gripper(self, opening):
         """(reached_goal, stalled, finger positions) after moving the gripper to `opening` m per finger."""
-        g = ParallelGripperCommand.Goal()
-        g.command.name = [LEFT]
-        g.command.position = [float(opening)]
+        g = GripperCommand.Goal()
+        g.command.position = float(opening)
         h = self.wait(self.grip.send_goal_async(g), 10)
         if h is None or not h.accepted:
             return None

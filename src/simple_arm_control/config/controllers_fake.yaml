@@ -8,7 +8,7 @@ controller_manager:
     joint_trajectory_controller:
       type: joint_trajectory_controller/JointTrajectoryController
     gripper_controller:              # OPTIONAL: only spawned with gripper:=true (needs the finger joints in the URDF)
-      type: parallel_gripper_action_controller/GripperActionController
+      type: position_controllers/GripperActionController   # control_msgs/GripperCommand: the type MoveIt can drive
 
 joint_trajectory_controller:
   ros__parameters:
@@ -29,7 +29,7 @@ joint_trajectory_controller:
       joint_5: {trajectory: 0.2, goal: 0.01}
       joint_6: {trajectory: 0.2, goal: 0.01}
 
-gripper_controller:                  # action: /gripper_controller/gripper_cmd (control_msgs/action/ParallelGripperCommand)
+gripper_controller:                  # action: /gripper_controller/gripper_cmd (control_msgs/action/GripperCommand)
   ros__parameters:
     joint: finger_left_joint         # the commanded finger; finger_right_joint mimics it (<mimic> in the URDF)
     goal_tolerance: 0.002            # m, PLACEHOLDER: "reached" when within this of the commanded opening
