@@ -30,16 +30,25 @@ def move(piece_xy, target_xy, others, timeout=240):
 
 
 def go_rest(seconds=4.0):
-    """Drive the arm to the waiting position with one joint trajectory (no collision checking: use it from home, when a
-    game starts). The arm MOVES. True if the controller reports success."""
+    """To the waiting position. Use it from home, when a game starts. The arm MOVES."""
+    return go_to(board.load()[2]["rest_joints"], seconds)
+
+
+def go_to(joints, seconds=4.0):
+    """Drive the arm to six joint values with one joint trajectory (NO collision checking). The arm MOVES. True if the
+    controller reports success."""
     import rclpy
+    import rclpy.executors
     from control_msgs.action import FollowJointTrajectory
     from rclpy.action import ActionClient
     from trajectory_msgs.msg import JointTrajectoryPoint
 
-    q = [float(v) for v in board.load()[2]["rest_joints"]]
-    rclpy.init()
-    node = rclpy.create_node("tictactoe_rest")
+    q = [float(v) for v in joints]
+    context = rclpy.Context()                  # its own context: callers may have rclpy running already
+    rclpy.init(context=context)
+    node = rclpy.create_node("tictactoe_move", context=context, enable_rosout=False)
+    executor = rclpy.executors.SingleThreadedExecutor(context=context)
+    executor.add_node(node)
     try:
         client = ActionClient(node, FollowJointTrajectory, "/joint_trajectory_controller/follow_joint_trajectory")
         if not client.wait_for_server(timeout_sec=10.0):
@@ -50,16 +59,16 @@ def go_rest(seconds=4.0):
         point.time_from_start.sec = int(seconds)
         goal.trajectory.points = [point]
         sent = client.send_goal_async(goal)
-        rclpy.spin_until_future_complete(node, sent, timeout_sec=10.0)
+        executor.spin_until_future_complete(sent, timeout_sec=10.0)
         handle = sent.result()
         if handle is None or not handle.accepted:
             return False
         done = handle.get_result_async()
-        rclpy.spin_until_future_complete(node, done, timeout_sec=seconds + 20.0)
+        executor.spin_until_future_complete(done, timeout_sec=seconds + 20.0)
         return done.result() is not None and done.result().result.error_code == 0
     finally:
         node.destroy_node()
-        rclpy.shutdown()
+        rclpy.shutdown(context=context)
 
 
 def _gz(*args, timeout=12):
@@ -89,11 +98,11 @@ def poses():
     return out
 
 
-def set_piece(slot, xy):
-    """Teleport the piece that belongs to supply slot `slot` (e.g. "x1") to xy, lying flat. For resetting a game."""
+def set_piece(slot, xy, yaw=0.0):
+    """Teleport the piece that belongs to supply slot `slot` (e.g. "x1") to xy, lying flat. For resets and checks."""
     cfg, cell, _ = board.load()
     z = cell["table"]["size"][2] + cfg["piece"]["size"] / 2 + 0.0005
-    req = f'name: "piece_{slot[0]}_{slot[1]}" position {{x: {xy[0]} y: {xy[1]} z: {z}}} orientation {{w: 1}}'
+    req = f'name: "piece_{slot[0]}_{slot[1]}" position {{x: {xy[0]} y: {xy[1]} z: {z}}} orientation {{z: {math.sin(yaw / 2)} w: {math.cos(yaw / 2)}}}'
     return "true" in _gz("service", "-s", f"/world/{cfg['world_name']}/set_pose", "--reqtype", "gz.msgs.Pose",
                          "--reptype", "gz.msgs.Boolean", "--timeout", "3000", "--req", req)
 

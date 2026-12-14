@@ -23,3 +23,16 @@ ros2 run simple_arm_tictactoe check_move.py                                   # 
 board (9 moves) and judges from Gazebo. TESTED (headless): 9 of 9 within 0.4 mm of the cell centre, no neighbour moved.
 Between moves the arm waits low beside the table (`rest_joints` in `config/game.yaml`), not at `home`.
 The robot is told nominal positions; nothing is read from the camera yet (step 4).
+
+## Step 4: the camera reads the board
+```bash
+ros2 launch simple_arm_sim sim.launch.py world:=tictactoe gripper:=true
+ros2 run simple_arm_tictactoe check_board.py                                   # second terminal; expected: RESULT: PASS
+ros2 run simple_arm_tictactoe board_reader.py --ros-args -p use_sim_time:=true   # the node on its own
+ros2 topic echo /tictactoe/board                                               # e.g. XO.OXO.X.  (cells 1..9)
+```
+`X` red, `O` blue, `.` bare table **seen**, `?` cannot tell (arm or shadow over the cell). A covered cell never reads as
+empty. TESTED (headless): 22 of 22 boards (empty, random, full) equal to Gazebo's poses with seeds 1 and 2; arm over the
+whole board or one side: covered cells `?`, none wrong. Colour thresholds (`config/vision.yaml`) fit this simulated
+camera only. The arm over the board hides all nine cells, so read the board while it waits beside the table.
+

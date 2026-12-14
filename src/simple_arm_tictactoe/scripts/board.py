@@ -10,6 +10,11 @@ def _load(package, name):
         return yaml.safe_load(f)
 
 
+def load_yaml(name):
+    """A file from this package's config folder."""
+    return _load("simple_arm_tictactoe", name)
+
+
 def load():
     """(tictactoe.yaml, cell.yaml, game.yaml)"""
     return (_load("simple_arm_sim", "tictactoe.yaml"), _load("simple_arm_sim", "cell.yaml"),

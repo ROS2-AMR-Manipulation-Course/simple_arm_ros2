@@ -1,0 +1,8 @@
+# Board reading (scripts/board_vision.py). Colours as the Gazebo camera renders this world: PLACEHOLDER values for the
+# simulator only, a real camera would need its own calibration.
+table_grey: 111          # value of the bare table
+grey_tolerance: 8        # a pixel is table if all three channels are this close to it
+roi: 0.7                 # part of the cell (side length) that is examined; at 0.8 the grid lines got in and empty cells read ?
+min_colour_pixels: 60    # red or blue pixels for a piece (a mark shows about 200)
+min_table_part: 0.95     # part of the cell that must be bare table to call it empty
+stable_frames: 5         # publish only when this many frames in a row agree
