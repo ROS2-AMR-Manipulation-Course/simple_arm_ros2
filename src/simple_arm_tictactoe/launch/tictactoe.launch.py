@@ -16,5 +16,5 @@ def generate_launch_description():
     return LaunchDescription([
         DeclareLaunchArgument("headless", default_value="false", description="true: no Gazebo window"),
         IncludeLaunchDescription(PythonLaunchDescriptionSource(stack), launch_arguments={
-            "world": "tictactoe", "vision": "false", "headless": LaunchConfiguration("headless")}.items()),
+            "world": "tictactoe", "vision": "true", "headless": LaunchConfiguration("headless")}.items()),
     ])
