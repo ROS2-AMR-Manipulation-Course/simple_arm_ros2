@@ -30,7 +30,7 @@ def _setup(context):
     params.update({"use_sim_time": use_sim_time, "publish_robot_description": False,
                    "publish_robot_description_semantic": True})
     move_group = Node(package="moveit_ros_move_group", executable="move_group", output="screen", parameters=[params])
-    rviz_cfg = os.path.join(get_package_share_directory("simple_arm_moveit_config"), "rviz", "moveit.rviz")
+    rviz_cfg = os.path.join(get_package_share_directory("simple_arm_moveit_config"), "rviz", LaunchConfiguration("rviz_config").perform(context) + ".rviz")
     rviz = Node(package="rviz2", executable="rviz2", output="log", arguments=["-d", rviz_cfg],
                 condition=IfCondition(LaunchConfiguration("rviz")),
                 parameters=[cfg.robot_description, cfg.robot_description_semantic, cfg.robot_description_kinematics,
@@ -42,6 +42,8 @@ def generate_launch_description():
     return LaunchDescription([
         DeclareLaunchArgument("use_sim_time", default_value="false"),
         DeclareLaunchArgument("rviz", default_value="true"),
+        DeclareLaunchArgument("rviz_config", default_value="moveit", choices=["moveit", "mtc"],
+                              description="RViz layout in rviz/: moveit, or mtc (adds the Motion Planning Tasks panel on the right)."),
         DeclareLaunchArgument("kinematics", default_value="kdl", choices=["kdl", "pick_ik"],
                               description="IK solver for group arm (Lesson 7)."),
         DeclareLaunchArgument("gripper", default_value="false", choices=["true", "false"],

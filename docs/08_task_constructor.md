@@ -46,7 +46,7 @@ The planning scene gets the table, the camera and the cube, so the arm path is c
 ## 6. Search, execution, failure analysis
 - **Search:** four grasp yaws times several IK solutions; every complete chain is a solution with a cost; the cheapest is executed.
 - **Execution:** `move_group` needs the capability `move_group/ExecuteTaskSolutionCapability` (`stack.launch.py` sets it).
-- **Failure analysis:** the node prints a table of solutions per stage and why candidates were rejected. Nothing moves unless the whole task solves. To browse in RViz: `rviz:=true`, add the panel "Motion Planning Tasks", run with `keep_alive:=true` (UNVERIFIED).
+- **Failure analysis:** the node prints a table of solutions per stage and why candidates were rejected. Nothing moves unless the whole task solves. To browse in RViz: `stack.launch.py rviz:=true` opens RViz with the layout `rviz/mtc.rviz`, which already has the "Motion Planning Tasks" panel on the right (task tree: stages, solution counts, times). Start the task with `keep_alive:=true` so it stays after planning (TESTED on fake hardware: the tree shows every stage; Gazebo variant UNVERIFIED).
 - **`PASS execution` does not prove a grasp:** MoveIt reports success when fingers stall or miss. Look at the cube in Gazebo, or read its pose there.
 
 ### Failures we really had (try to explain each)
