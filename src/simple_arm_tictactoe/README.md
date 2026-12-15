@@ -59,3 +59,22 @@ reads it, then the arm places a red piece. `scripts/match.py` accepts a move onl
 otherwise the game stops with the reason. TESTED (headless, seed 2): 4 complete games, robot pieces within 0.4 mm, both
 injected faults noticed; `play.py` with typed input. Gazebo sometimes lets a `set_pose` call time out (1 in 300
 measured): retried. About 20 s per robot move.
+
+## Develop: change the game
+| You want | Edit |
+|---|---|
+| a new difficulty | `choose()` in `scripts/game.py`, the `--level` choices in `scripts/play.py` and in `simple_arm_bringup/launch/lesson14_tictactoe.launch.py`; add a test in `test/test_game.py` |
+| another board game on the same pieces | rules in `scripts/game.py`; the turn loop is `scripts/match.py` |
+| another board size or place | `simple_arm_sim/config/tictactoe.yaml`, then `ros2 run simple_arm_sim make_tictactoe_world.py`. `board.py`, the reader and the rules assume 3x3 |
+| your own moves in a script | `mover.move(from_xy, to_xy, others)` in `scripts/mover.py` picks and places one piece |
+
+After editing: `colcon test --packages-select simple_arm_tictactoe`.
+
+## Tune
+| File | Value | Note |
+|---|---|---|
+| `config/game.yaml` | `open_position` (0.022), `close_position` (0.010), `approach` | 0.035 hits the neighbouring pieces |
+| `config/game.yaml` | `rest_joints` | keep the arm out of the camera's view of the board |
+| `config/vision.yaml` | `table_grey`, `grey_tolerance`, colour count `min_colour_pixels`, `min_table_part` | cells read `?`: check the light and these limits |
+| `config/vision.yaml` | `roi` (0.7) | 0.8 let the grid lines in |
+| `config/vision.yaml` | `stable_frames` (5) | more: steadier but slower |

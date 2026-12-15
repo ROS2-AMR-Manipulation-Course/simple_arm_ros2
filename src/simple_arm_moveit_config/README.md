@@ -16,6 +16,35 @@ Lesson 8: `ros2 run simple_arm_moveit_config check_cartesian.py` (same launch, p
 Lesson 9: `ros2 launch simple_arm_moveit_config script.launch.py script:=go_a_b_home.py cycles:=3` (arm MOVES), with the demo running. Explained in `docs/05_planning_collision.md`.
 Lesson 10: `bash scripts/regenerate_matrix.sh` after any design change, then rebuild and run the lesson checks. Explained in `docs/02_robot_description.md`. Regenerate the collision matrix after any model change (see the doc).
 
+## Develop: your own motion script
+Copy the Lesson 9 script, which moves to tool poses with `moveit_py`:
+```bash
+cd ~/work_ros2/simple_arm_ws/src/simple_arm_moveit_config
+cp scripts/go_a_b_home.py scripts/my_task.py
+```
+1. In `my_task.py` edit `POSES` (name -> x, y, z in metres, tool pointing down). Add as many as you like; they are visited in order, then `home`.
+2. In `CMakeLists.txt` add `scripts/my_task.py` to the `install(PROGRAMS ...)` line.
+3. Build, then run with the fake robot:
+```bash
+cd ~/work_ros2/simple_arm_ws && colcon build --symlink-install --packages-select simple_arm_moveit_config && source install/setup.bash
+ros2 launch simple_arm_moveit_config demo.launch.py rviz:=false                                   # terminal 1
+ros2 launch simple_arm_moveit_config script.launch.py script:=my_task.py cycles:=1                # terminal 2: RESULT: PASS
+```
+An unreachable pose is skipped and reported as `RESULT: FAIL`. For planning with obstacles, straight lines or IK questions,
+`scripts/moveit_helper.py` (class `Arm`) wraps the MoveIt services; it plans but does not execute.
+
+**A new named pose:** add it to `ARM_STATES` in `scripts/generate_collision_matrix.py`, then `bash scripts/regenerate_matrix.sh`.
+The gripper variant of the SRDF is generated separately with `--gripper` (see the header of that script).
+
+## Tune
+| File | Value | Note |
+|---|---|---|
+| `config/joint_limits.yaml` | `default_velocity_scaling_factor` (0.2), accelerations (PLACEHOLDERS) | position and velocity limits come from `joint.yaml`, not from here |
+| `config/kinematics.yaml` | `kinematics_solver_timeout` (0.05 s), solver | try `demo.launch.py kinematics:=pick_ik` (`config/kinematics_pick_ik.yaml`) |
+| `config/ompl_planning.yaml` | planner settings, `range`, `goal_bias` | OMPL is random: compare several runs, not one |
+| `config/pilz_cartesian_limits.yaml` | straight-line speed and acceleration (PLACEHOLDERS) | if Pilz LIN fails near the base axis, lower the velocity scaling |
+| `config/moveit_controllers.yaml` | `allowed_start_tolerance` (0.01 rad), duration scaling | controller name and action must match `simple_arm_control` |
+
 ## Status
 Some scripts named in the status below were removed later (2026-12-15) and are only in the git history.
 - TESTED (local PC, fake hardware): build; `check_moveit.py` 13/13 (FK, OMPL, Pilz PTP, execute home<->ready, FK == TF, obstacle, joint_1 speed = joint.yaml); RViz MotionPlanning panel opens with group `arm`; collision matrix sampled (3000 states).

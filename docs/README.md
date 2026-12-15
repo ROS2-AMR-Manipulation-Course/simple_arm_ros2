@@ -12,6 +12,7 @@
 | 8 | [MoveIt Task Constructor](08_task_constructor.md) | stages, containers, solvers, pick and place, failure analysis | `simple_arm_mtc` `stack.launch.py` |
 | 9 | [Play TicTacToe against the arm](09_tictactoe.md) | vision, decisions, manipulation and checking in one program | `lesson14_tictactoe` |
 | 10 | [Vision with one overhead camera](10_vision.md) | camera model, ArUco pose, reading a board by colour | `lesson12_vision` |
+| 11 | [Build your own world, task and settings](11_develop.md) | developing on the project, tuning | - |
 
 Launch names are files in `simple_arm_bringup` (`ros2 launch simple_arm_bringup <name>.launch.py`). They keep their older lesson numbers.
 

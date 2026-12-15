@@ -28,5 +28,13 @@ After about 50 s a second terminal window opens with the game (needs `gnome-term
 to run). You are blue O, the robot is red X. Ctrl+C in the **launch** terminal stops the simulation. If a slow PC is not ready
 when the window opens, the game says so: run the `play.py` command again after a moment.
 
+## Develop: your own launch
+Copy the launch closest to what you need, for example `launch/lesson05_moveit.launch.py`, to `launch/my_app.launch.py`.
+- `include(package, file, {args})` starts another launch with its own arguments.
+- `guard([node names])` refuses to start twice in the same ROS domain.
+- `sim_stack(headless, gripper, rviz, vision)` starts Gazebo, then MoveIt after `T_MOVE_GROUP`, then vision after `T_VISION`.
+
+The delays are in `launch/bringup_common.py`: raise them on a slow PC. Rebuild after adding a file.
+
 ## Status
 See `CLAUDE.md` (Status, bringup entry) for what was tested and what was not.

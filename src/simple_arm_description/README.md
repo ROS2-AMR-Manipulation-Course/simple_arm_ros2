@@ -34,6 +34,23 @@ ros2 launch simple_arm_description display.launch.py          # RViz + joint sli
 ros2 run tf2_ros tf2_echo base_link tool_tcp                  # zero pose: Translation [0, 0, 0.820]
 ```
 
+## Develop and tune: change the arm
+| File | Holds |
+|---|---|
+| `robots/simple_arm/joint.yaml` | **lengths** (`origin.xyz`), axes, limits, effort, velocity, damping, friction; also the gripper joints |
+| `robots/simple_arm/link.yaml` | look, collision radius, mass |
+| `robots/*.xacro` | the generic macros: normally not edited |
+
+After a change:
+```bash
+cd ~/work_ros2/simple_arm_ws && colcon build --symlink-install --packages-select simple_arm_description && source install/setup.bash
+ros2 run simple_arm_description check_model.py                                       # model still valid
+bash src/simple_arm_moveit_config/scripts/regenerate_matrix.sh                       # after length or radius changes
+```
+- A collision radius that is too large gives false self-collisions; too small lets parts pass through each other.
+- Longer links also move the inner limit of the reach: a longer arm cannot fold as close to its shoulder.
+- Effort, velocity, mass and friction are TEACHING PLACEHOLDERS.
+
 ## Status
 - TESTED (local PC, Ubuntu 24.04 / Jazzy): colcon build, xacro, check_urdf, launch without warnings, tf2_echo z = 0.820 (tool_tcp offset 0.02 m).
 - TESTED (Lesson 3, local PC): `check_model.py` PASS (xacro, check_urdf, gz sdf -k, 7 inertias, 6 limits, 3 gravity torques); Lessons 1-2 re-run after the change: still PASS.
