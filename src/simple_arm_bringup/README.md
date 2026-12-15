@@ -12,11 +12,12 @@ ros2 launch simple_arm_bringup lesson05_moveit.launch.py          # example: fak
 | 1 | `lesson01_view` | gui (true), rviz (true), gripper (false) | sliders in the GUI |
 | 2 | `lesson02_fk` | rviz (false) | prints RESULT and ends |
 | 3, 4 | `lesson04_control` | rviz (true), gripper (false) | `ros2 run simple_arm_control check_control.py` |
-| 5-8, 10 | `lesson05_moveit` | rviz (true), kinematics (kdl) | `check_moveit.py`, `check_planning.py`, `check_ik.py`, `check_cartesian.py` |
+| 5-8, 10 | `lesson05_moveit` | rviz (true), kinematics (kdl or pick_ik), gripper (false) | `check_moveit.py`, `check_planning.py`, `check_ik.py`, `check_cartesian.py` |
 | 9 | `lesson09_script` | cycles (3), rviz (false) | the script runs by itself; Ctrl+C after RESULT |
-| 11 | `lesson11_sim` | headless (false), gripper (false), moveit (false), rviz (false) | `ros2 run simple_arm_sim check_sim.py` |
+| 11 | `lesson11_sim` | headless (false), gripper (false), world (table_cube or tictactoe), moveit (false), rviz (false) | `ros2 run simple_arm_sim check_sim.py` |
 | 12 | `lesson12_vision` | headless (false), rviz (false) | `ros2 run simple_arm_vision check_vision` |
 | 13 | `lesson13_pick` | headless (false), rviz (false), run_pick (false) | `run_pick:=true` runs one pick and place, then stops everything |
+| MTC (docs 8) | `lesson15_mtc` | sim (true), headless (false), rviz (false), run_task (false) | `run_task:=true` plans and runs the task once, then stops everything |
 | TicTacToe | `lesson14_tictactoe` | headless (false), play (true), level (hard), first (you) | type your cell in the game window |
 Every file also has `force` (false): see the guard in `docs/01_overview_architecture.md`.
 

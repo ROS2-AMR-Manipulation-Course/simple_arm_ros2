@@ -8,6 +8,7 @@ ros2 launch simple_arm_mtc stack.launch.py                         # Gazebo + gr
 ros2 launch simple_arm_mtc pick_place.launch.py use_sim_time:=true use_vision:=true                  # plan only
 ros2 launch simple_arm_mtc pick_place.launch.py use_sim_time:=true use_vision:=true execute:=true    # the arm MOVES
 ```
+All in one: `ros2 launch simple_arm_bringup lesson15_mtc.launch.py run_task:=true` (stack, one task, then stops).
 Without Gazebo: `stack.launch.py sim:=false`, then `pick_place.launch.py execute:=true` (no camera, no physics).
 
 ## 1. Why

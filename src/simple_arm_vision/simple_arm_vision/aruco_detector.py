@@ -193,8 +193,11 @@ def main():
     node = ArucoDetector()
     try:
         rclpy.spin(node)
-    except KeyboardInterrupt:
+    except (KeyboardInterrupt, rclpy.executors.ExternalShutdownException):
         pass
+    except Exception:          # Ctrl+C can also surface as an RCLError from a context that is already shut down
+        if rclpy.ok():
+            raise
     node.destroy_node()
     if rclpy.ok():
         rclpy.shutdown()

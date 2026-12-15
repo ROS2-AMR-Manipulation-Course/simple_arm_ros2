@@ -1,4 +1,4 @@
-"""Lessons 5-8: fake hardware + MoveIt move_group (+ RViz). Run the lesson checks/scripts in another terminal."""
+"""Lessons 5-8: fake hardware + MoveIt move_group (+ RViz). gripper:=true adds the placeholder gripper (Lesson 7). Run the lesson checks/scripts in another terminal."""
 import os
 import sys
 
@@ -12,6 +12,7 @@ from launch.substitutions import LaunchConfiguration as LC  # noqa: E402
 def generate_launch_description():
     return LaunchDescription([
         force_arg(), guard(["/controller_manager", "/robot_state_publisher", "/move_group"]),
-        DeclareLaunchArgument("rviz", default_value="true"), DeclareLaunchArgument("kinematics", default_value="kdl"),
-        include("simple_arm_moveit_config", "demo.launch.py", {"rviz": LC("rviz"), "kinematics": LC("kinematics")}),
+        DeclareLaunchArgument("rviz", default_value="true"), DeclareLaunchArgument("kinematics", default_value="kdl", choices=["kdl", "pick_ik"]),
+        DeclareLaunchArgument("gripper", default_value="false", choices=["true", "false"]),
+        include("simple_arm_moveit_config", "demo.launch.py", {"rviz": LC("rviz"), "kinematics": LC("kinematics"), "gripper": LC("gripper")}),
     ])
