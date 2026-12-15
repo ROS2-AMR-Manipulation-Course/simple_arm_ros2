@@ -10,7 +10,7 @@
 | 6 | [Controllers and trajectories](06_controllers_trajectories.md) | ros2_control, JointTrajectoryController, tolerances, cancel | `lesson04_control` |
 | 7 | [Gripper manipulation](07_gripper.md) | end effector, grasp geometry, control, verification, pick and place | `lesson13_pick` |
 | 8 | [MoveIt Task Constructor](08_task_constructor.md) | stages, containers, solvers, pick and place, failure analysis | `simple_arm_mtc` `stack.launch.py` |
-| 9 | [Play TicTacToe against the arm](09_tictactoe.md) | vision, decisions, manipulation and checking in one program | `ros2 run simple_arm_tictactoe play.py` |
+| 9 | [Play TicTacToe against the arm](09_tictactoe.md) | vision, decisions, manipulation and checking in one program | `lesson14_tictactoe` |
 | 10 | [Vision with one overhead camera](10_vision.md) | camera model, ArUco pose, reading a board by colour | `lesson12_vision` |
 
 Launch names are files in `simple_arm_bringup` (`ros2 launch simple_arm_bringup <name>.launch.py`). They keep their older lesson numbers.

@@ -17,7 +17,16 @@ ros2 launch simple_arm_bringup lesson05_moveit.launch.py          # example: fak
 | 11 | `lesson11_sim` | headless (false), gripper (false), moveit (false), rviz (false) | `ros2 run simple_arm_sim check_sim.py` |
 | 12 | `lesson12_vision` | headless (false), rviz (false) | `ros2 run simple_arm_vision check_vision` |
 | 13 | `lesson13_pick` | headless (false), rviz (false), run_pick (false) | `run_pick:=true` runs one pick and place, then stops everything |
+| TicTacToe | `lesson14_tictactoe` | headless (false), play (true), level (hard), first (you) | type your cell in the game window |
 Every file also has `force` (false): see the guard in `docs/01_overview_architecture.md`.
+
+## Play TicTacToe
+```bash
+ros2 launch simple_arm_bringup lesson14_tictactoe.launch.py level:=easy
+```
+After about 50 s a second terminal window opens with the game (needs `gnome-terminal`; otherwise the launch prints the command
+to run). You are blue O, the robot is red X. Ctrl+C in the **launch** terminal stops the simulation. If a slow PC is not ready
+when the window opens, the game says so: run the `play.py` command again after a moment.
 
 ## Status
 See `CLAUDE.md` (Status, bringup entry) for what was tested and what was not.

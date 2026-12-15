@@ -7,7 +7,9 @@ Simulation only.
 source /opt/ros/jazzy/setup.bash && source ~/work_ros2/simple_arm_ws/install/setup.bash
 ros2 run simple_arm_tictactoe play.py --level easy        # or hard; --first robot; --headless
 ```
-One command: it starts Gazebo and MoveIt (about 1 minute), plays, and stops them when you quit. You are blue **O**, the robot is
+Or with the bringup launch (the game opens in its own window): `ros2 launch simple_arm_bringup lesson14_tictactoe.launch.py`.
+
+One command: `play.py` starts Gazebo and MoveIt (about 1 minute), plays, and stops them when you quit. You are blue **O**, the robot is
 red **X**. Cells are numbered as the camera sees them: 1 2 3 is the row farthest from the robot.
 
 ![camera view](images/tictactoe_camera.png)
