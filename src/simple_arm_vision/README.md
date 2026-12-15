@@ -1,6 +1,6 @@
 # simple_arm_vision
 
-ArUco cube detection for the simple arm (Lesson 12): camera image to cube pose in `base_link` (image timestamp), cube in the MoveIt planning scene. Details: `docs/03_robot_simulation.md`, `docs/03_robot_simulation.md`.
+ArUco cube detection for the simple arm (Lesson 12): camera image to cube pose in `base_link` (image timestamp), cube in the MoveIt planning scene. Details: `docs/10_vision.md`.
 
 ```bash
 source /opt/ros/jazzy/setup.bash && source ~/work_ros2/simple_arm_ws/install/setup.bash
