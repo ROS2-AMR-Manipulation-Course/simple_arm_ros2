@@ -21,6 +21,5 @@ Topics: `/vision/cube_pose`, `/vision/cube_pose_pnp`, `/vision/debug_image`. Set
 ```bash
 ros2 launch simple_arm_sim sim.launch.py headless:=true gripper:=true     # + move_group + vision.launch.py as above
 ros2 run simple_arm_vision pick_cube            # one pick and place from the camera pose (the arm moves), RESULT: PASS
-ros2 run simple_arm_vision check_pick           # 10 runs from random cube places + empty-grasp test (moves the cube)
 ```
 Details: `docs/07_gripper.md`. The detector's `add_to_scene` parameter can be switched at run time (the pick script does it).

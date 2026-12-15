@@ -102,7 +102,7 @@ class Mover:
 def main():
     args = rclpy.utilities.remove_ros_args(sys.argv)
     cycles = int(args[1]) if len(args) > 1 else 3
-    if len(args) > 2 and args[2] == "--unreachable-b":      # negative test used by check_scripting.py
+    if len(args) > 2 and args[2] == "--unreachable-b":      # negative test: B cannot be reached
         POSES["B"] = (0.9, 0.0, 0.5)
     rclpy.init(args=sys.argv)
     mover = Mover()

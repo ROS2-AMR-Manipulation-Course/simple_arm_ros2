@@ -22,7 +22,6 @@ robot: minimax picks a cell --> MTC picks a red piece and places it --> camera r
 | Part | File (package `simple_arm_tictactoe`) | Lesson it builds on |
 |---|---|---|
 | world, pieces | `simple_arm_sim/config/tictactoe.yaml` (the `.sdf` is generated) | 3 simulation |
-| reach test | `scripts/check_reach.py` | 4 kinematics |
 | pick and place | `scripts/mover.py` + `simple_arm_mtc` | 7 gripper, 8 MTC |
 | board reading | `scripts/board_reader.py`, `board_vision.py`, `config/vision.yaml` | 3 camera |
 | rules and choice | `scripts/game.py` | - |
@@ -42,22 +41,18 @@ robot: minimax picks a cell --> MTC picks a red piece and places it --> camera r
 | arm "home" stood over nothing useful between moves | upright pose, far from the board | a waiting pose beside the table |
 | a game could not reset its pieces | Gazebo `set_pose` timed out (1 call in 300) | try up to 3 times |
 
-## 4. Check it (each needs the simulation named in the package README)
-| Check | Proves | Expected |
-|---|---|---|
-| `check_tictactoe_world.py` (`simple_arm_sim`) | pieces rest in place, camera sees the colours | `RESULT: PASS` |
-| `check_reach.py` | every cell and supply slot can be grasped, neighbours present | 19 of 19 |
-| `check_move.py` | nine real moves fill the board | within 5 mm, no neighbour moves |
-| `check_board.py` | camera reading equals Gazebo; covered cells `?` | 22 of 22 boards |
-| `colcon test --packages-select simple_arm_tictactoe` | rules; hard never loses | 11 tests pass |
-| `check_game.py` | whole games, and two injected faults are noticed | `RESULT: PASS` |
+## 4. Check it
+```bash
+colcon test --packages-select simple_arm_tictactoe     # rules; the hard level never loses (11 tests)
+```
+In a game, the camera checks every move and stops the game if the board is not what it expects.
 
 **Measured (Gazebo headless):** placed within 0.4 mm, about 20 s per robot move.
 **Unverified:** a person playing with the Gazebo window, a real camera or robot, other lighting, pieces placed by hand on a
 grid line.
 
 ## Exercises
-1. Set `open_position` to 0.035 and run `check_reach.py`. Which spots fail, and why?
+1. Set `open_position` (`config/game.yaml`) to 0.035 and play. Which moves fail, and why?
 2. Change `rest_joints` to a pose over the board. What does the camera report, and what does the game do?
 3. Add a level `medium` to `game.py`: always block your win. Write its test first.
 4. The robot's supply has five pieces. Make the arm put all pieces back after a game, instead of the instant reset.

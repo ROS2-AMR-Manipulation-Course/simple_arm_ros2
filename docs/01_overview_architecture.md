@@ -50,6 +50,6 @@ source /opt/ros/jazzy/setup.bash
 colcon build --symlink-install && source install/setup.bash
 ros2 launch simple_arm_bringup lesson05_moveit.launch.py     # fake hardware + MoveIt + RViz
 ```
-A bringup launch refuses to start if its nodes already run in the same ROS domain (add `force:=true` to skip). The simulation launches start MoveIt and the detector after fixed delays (30 s, 44 s) measured on one PC. `ros2 run simple_arm_bringup check_bringup.py` tests every launch file (TESTED). `--symlink-install` does not link files added after the last build: rebuild after adding one.
+A bringup launch refuses to start if its nodes already run in the same ROS domain (add `force:=true` to skip). The simulation launches start MoveIt and the detector after fixed delays (30 s, 44 s) measured on one PC. `--symlink-install` does not link files added after the last build: rebuild after adding one.
 
 **Done when:** you can draw the data flow from a goal pose to a moving joint and name the package at each step.

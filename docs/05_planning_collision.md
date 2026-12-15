@@ -7,7 +7,7 @@ ros2 launch simple_arm_moveit_config demo.launch.py rviz:=false      # or: simpl
 ros2 run simple_arm_moveit_config check_moveit.py                    # plan and execute: ALL PASSED
 ros2 run simple_arm_moveit_config check_planning.py                  # joint and pose goals: RESULT: PASS
 ros2 run simple_arm_moveit_config check_cartesian.py                 # straight lines: RESULT: PASS
-ros2 run simple_arm_moveit_config check_scripting.py                 # moveit_py script: RESULT: PASS
+ros2 launch simple_arm_moveit_config script.launch.py script:=go_a_b_home.py cycles:=3    # moveit_py script: RESULT: PASS
 ```
 All TESTED on fake hardware. Clicking in RViz is UNVERIFIED.
 

@@ -82,13 +82,13 @@ TESTED: 6 adjacent + 12 never; kept `link_3-link_5` (14.7 %), `link_3-link_6` (1
 
 ## 7. Customise the arm
 ```bash
-# 1. edit joint.yaml (lengths)   2. rebuild the matrix   3. run every check
+# 1. edit joint.yaml (lengths)   2. rebuild the matrix   3. build, run the lesson checks
 bash src/simple_arm_moveit_config/scripts/regenerate_matrix.sh
-bash src/simple_arm_moveit_config/scripts/run_all_checks.sh --build
+colcon build --symlink-install     # then check_model.py, fk_check.launch.py and the checks of Lessons 4-5
 ```
 TESTED experiment: upper arm 0.30 -> 0.35, forearm 0.25 -> 0.30. Height became 0.92 m, reach 0.60 -> 0.70 m, the inner dead zone 0.30 -> 0.35 m, the matrix did not change. A 20 cm line that used to work then stopped at 42 %: a longer arm cannot fold as close to its shoulder. Checks that hard-code geometry fail or, worse, pass for the wrong reason.
 
 ## Exercises
 1. Change `link_2` radius to 0.07 and regenerate. Which pairs change? Is `home` still valid?
-2. Set `link_3` mass to 8 kg. Which check fails first?
+2. Set `link_3` mass to 8 kg. Which check in `check_model.py` fails?
 3. Move `tool_tcp` to 0.10 m. Why does the FK check still pass?

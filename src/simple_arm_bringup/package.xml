@@ -10,7 +10,6 @@
   <exec_depend>launch</exec_depend>
   <exec_depend>launch_ros</exec_depend>
   <exec_depend>rclpy</exec_depend>
-  <exec_depend>controller_manager_msgs</exec_depend>
   <exec_depend>simple_arm_description</exec_depend>
   <exec_depend>simple_arm_control</exec_depend>
   <exec_depend>simple_arm_moveit_config</exec_depend>

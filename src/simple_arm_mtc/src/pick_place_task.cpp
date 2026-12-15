@@ -354,7 +354,7 @@ static bool run(const rclcpp::Node::SharedPtr& node)
   }
   const auto code = task.execute(*task.solutions().front());
   const bool ok = code.val == moveit_msgs::msg::MoveItErrorCodes::SUCCESS;
-  // SUCCESS means the motions ran, NOT that the cube was held: check_mtc.py looks at the cube.
+  // SUCCESS means the motions ran, NOT that the cube was held: look at the cube.
   RCLCPP_INFO(LOG, "RESULT: %s execution error_code %d", ok ? "PASS" : "FAIL", code.val);
   return ok;
 }

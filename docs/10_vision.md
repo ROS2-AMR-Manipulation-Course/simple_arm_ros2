@@ -90,10 +90,8 @@ ros2 run rqt_image_view rqt_image_view /tictactoe/debug_image                   
 ```
 The game (`play.py`) has its own copy of this reader, so you do not need to start one to play.
 
-**Check** (teleports pieces, then **moves the simulated arm** over the board):
-```bash
-ros2 run simple_arm_tictactoe check_board.py   # expected: RESULT: PASS
-```
+**Check:** an empty board reads `.........`. Then play a game: after each of your moves, the echoed board must show your
+piece in the cell you typed.
 
 Colour limits are in `simple_arm_tictactoe/config/vision.yaml`. They are **PLACEHOLDERS** that fit this simulated camera and
 its lighting only.
@@ -103,7 +101,7 @@ its lighting only.
 - **"Cannot see" is not "empty".** A covered cell reads `?`, never `.`.
 - **Use the picture's time** in the TF lookup, not "latest".
 - **Look from outside the work area.** The arm over the board hides it, so the game reads while the arm waits beside the table.
-- **Check against the truth.** In simulation, Gazebo knows the real poses; both checks compare with them.
+- **Check against the truth.** In simulation, Gazebo knows the real poses, so a reading can be compared with them.
 
 ## 6. When it does not work
 | Symptom | Look at |

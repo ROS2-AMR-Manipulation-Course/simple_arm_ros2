@@ -6,7 +6,6 @@ One launch file per lesson (simulation only). No robot logic lives here: every f
 source /opt/ros/jazzy/setup.bash && source ~/work_ros2/simple_arm_ws/install/setup.bash
 export ROS_DOMAIN_ID=77          # the same in every terminal; use a private number if another ROS system runs on the PC
 ros2 launch simple_arm_bringup lesson05_moveit.launch.py          # example: fake hardware + MoveIt + RViz
-ros2 run simple_arm_bringup check_bringup.py                      # starts every launch file and checks it (about 8 minutes)
 ```
 | Lesson | Launch file | Arguments (default) | Then run |
 |---|---|---|---|

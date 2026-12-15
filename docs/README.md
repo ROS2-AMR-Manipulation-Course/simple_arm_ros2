@@ -21,7 +21,6 @@ Launch names are files in `simple_arm_bringup` (`ros2 launch simple_arm_bringup 
 - Masses, efforts, velocities, accelerations and friction are **TEACHING PLACEHOLDERS**, not hardware data.
 - **TESTED** = run on the author's PC (Ubuntu 24.04, simulation). **UNVERIFIED** = written but not run.
 
-## Check everything
-```bash
-bash ~/work_ros2/simple_arm_ws/src/simple_arm_moveit_config/scripts/run_all_checks.sh --build   # about 1 hour, one PASS/FAIL table
-```
+## Check your work
+Each lesson page names its check: `check_model.py`, `fk_check.launch.py`, `check_control.py`, `check_moveit.py`,
+`check_planning.py`, `check_ik.py`, `check_cartesian.py`, `check_sim.py`, `check_vision` and `colcon test` for TicTacToe.

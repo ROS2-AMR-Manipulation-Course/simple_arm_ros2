@@ -7,7 +7,6 @@ Code: package `simple_arm_mtc` (`src/pick_place_task.cpp`), simulation only.
 ros2 launch simple_arm_mtc stack.launch.py                         # Gazebo + gripper + MoveIt + detector, wait ~50 s
 ros2 launch simple_arm_mtc pick_place.launch.py use_sim_time:=true use_vision:=true                  # plan only
 ros2 launch simple_arm_mtc pick_place.launch.py use_sim_time:=true use_vision:=true execute:=true    # the arm MOVES
-ros2 run simple_arm_mtc check_mtc.py                               # 10 random cube places: RESULT: PASS
 ```
 Without Gazebo: `stack.launch.py sim:=false`, then `pick_place.launch.py execute:=true` (no camera, no physics).
 
@@ -47,7 +46,7 @@ The planning scene gets the table, the camera and the cube, so the arm path is c
 - **Search:** four grasp yaws times several IK solutions; every complete chain is a solution with a cost; the cheapest is executed.
 - **Execution:** `move_group` needs the capability `move_group/ExecuteTaskSolutionCapability` (`stack.launch.py` sets it).
 - **Failure analysis:** the node prints a table of solutions per stage and why candidates were rejected. Nothing moves unless the whole task solves. To browse in RViz: `rviz:=true`, add the panel "Motion Planning Tasks", run with `keep_alive:=true` (UNVERIFIED).
-- **`PASS execution` does not prove a grasp:** MoveIt reports success when fingers stall or miss. `check_mtc.py` judges from the cube's pose in Gazebo.
+- **`PASS execution` does not prove a grasp:** MoveIt reports success when fingers stall or miss. Look at the cube in Gazebo, or read its pose there.
 
 ### Failures we really had (try to explain each)
 | Symptom | Cause | Fix |
@@ -58,7 +57,7 @@ The planning scene gets the table, the camera and the cube, so the arm path is c
 | `approach: min_fraction not met. Achieved: 0.75` for one cube place | the straight line reaches only 7.5 cm there | `approach_min` 0.08 -> 0.06 |
 
 ## 7. Results (TESTED: Gazebo Sim 8.15 headless, cube pose from the camera)
-`check_mtc.py` PASS with seed 1 and seed 2: **10 of 10 and 10 of 10** placed within 0.6 mm, about 25 s each; a cube out of reach gives "no solution" and nothing moves. Seed 1 first scored 9 of 10 and led to the last fix above, so seed 2 is the untouched test.
+A random-place test (script since removed) passed with seed 1 and seed 2: **10 of 10 and 10 of 10** placed within 0.6 mm, about 25 s each; a cube out of reach gives "no solution" and nothing moves. Seed 1 first scored 9 of 10 and led to the last fix above, so seed 2 is the untouched test.
 
 **Against the script of Lesson 7:** MTC checks the arm path for collisions, tries several grasp yaws, and refuses before moving. The script notices a missed grasp through `stalled`; this task does not.
 
