@@ -7,6 +7,7 @@
 ![ROS 2](https://img.shields.io/badge/ROS%202-Jazzy-blue)
 ![Gazebo](https://img.shields.io/badge/Gazebo-Harmonic-orange)
 ![MoveIt](https://img.shields.io/badge/MoveIt%202-MTC-green)
+![License](https://img.shields.io/badge/License-Apache%202.0-blue)
 
 <p align="center">
   <img src="docs/images/tictactoe_world.png" alt="The simple arm and the TicTacToe board in Gazebo" width="80%">
@@ -219,4 +220,4 @@ Not done:
 
 ## License
 
-No license has been chosen yet (PLACEHOLDER): add a `LICENSE` file before sharing the project.
+This project is licensed under the [Apache License 2.0](LICENSE). All eight packages declare `Apache-2.0` in their `package.xml`.
