@@ -1,6 +1,6 @@
-# simple_arm: a 6-DOF teaching robot arm with ROS 2
+# simple_arm_ros2
 
-*Build a simple 6-DOF arm from scratch and make it plan, see and play: ROS 2 Jazzy, Gazebo Harmonic, ros2_control, MoveIt 2, MoveIt Task Constructor, ArUco vision and a TicTacToe game.*
+*A simple 6-DOF robot arm you can read in one afternoon: describe it, move it, make it see, and play TicTacToe against it. ROS 2 Jazzy, Gazebo Harmonic, ros2_control, MoveIt 2, MoveIt Task Constructor and ArUco vision. Simulation only.*
 
 **[Demos](#demo-videos) | [Requirements](#requirements) | [Packages](#packages) | [Build](#build) | [Quick start](#quick-start) | [Workflow](#workflow) | [Troubleshooting](#troubleshooting)**
 
@@ -93,7 +93,13 @@ Details and how to extend each one: the `README.md` in every package and [docs/1
 
 ## Build
 
-**1. Get the code** into `~/work_ros2/simple_arm_ws/src` (the commands and docs assume this path).
+**1. Get the code.** The repository is the workspace itself (`src/`, `docs/`, `README.md`), and the commands and docs assume the path `~/work_ros2/simple_arm_ws`:
+```bash
+mkdir -p ~/work_ros2
+cd ~/work_ros2
+git clone https://github.com/ROS2-AMR-Manipulation-Course/simple_arm_ros2.git simple_arm_ws
+```
+UNVERIFIED: the clone has not been tried, the repository is not published yet.
 
 **2. Install dependencies.** These commands have **not** been tried on a fresh computer (UNVERIFIED); check the list `rosdep` proposes:
 ```bash
