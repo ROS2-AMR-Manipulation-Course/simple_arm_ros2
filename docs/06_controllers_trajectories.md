@@ -19,6 +19,8 @@ ros2 control list_hardware_interfaces        # joint_1/position [available] [cla
 ```
 "Claimed" means a controller owns it; two controllers cannot command one joint.
 
+![Both controllers active and the hardware interfaces listed in a terminal](images/m06-controller.png)
+
 ## 2. Controller lifecycle
 loaded -> configured (`inactive`) -> `active`. The launch "spawner" does all steps.
 ```bash

@@ -31,6 +31,9 @@ Table top at 0.20 m; 5 cm cube with ArUco marker (`DICT_4X4_50`, id 0, 37.5 mm) 
 ros2 launch simple_arm_moveit_config move_group.launch.py rviz:=false use_sim_time:=true
 ros2 run simple_arm_moveit_config check_moveit.py        # 13/13 against Gazebo (TESTED)
 ```
+Plan & Execute in RViz moves the arm in Gazebo (preview 3x, [video](videos/gazebo_rviz.mp4)):
+
+[![Plan and execute in RViz with the arm moving in Gazebo](images/gifs/gazebo_rviz.gif)](videos/gazebo_rviz.mp4)
 
 ## 5. Camera perception: find the cube
 ```bash
