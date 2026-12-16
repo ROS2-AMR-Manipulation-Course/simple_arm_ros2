@@ -45,6 +45,10 @@ ros2 run simple_arm_moveit_config check_ik.py [--map]                           
 ## 4. Multiple solutions
 One pose had **8** solutions: shoulder front/back x elbow up/down x wrist flip. This arm has a spherical wrist (axes of joints 4, 5, 6 meet). Joint limits remove some. The seed decides which one you get.
 
+In RViz, one tool position reached with different arm shapes (preview 3x) ([video](videos/ik_solution.mp4)):
+
+[![One tool pose reached with different arm shapes](images/gifs/ik_solution.gif)](videos/ik_solution.mp4)
+
 ## 5. Redundancy
 6 joints for a 6-value pose: this arm is **not redundant** for a full pose (a finite set of solutions, not a continuum). It is redundant for a smaller task: position only, or pointing where the tool roll does not matter; then joint_6 (or more) is free. A 7-joint arm is redundant even for full poses.
 

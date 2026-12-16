@@ -14,6 +14,12 @@ All TESTED on fake hardware. Clicking in RViz is UNVERIFIED.
 ## 1. Planning scene
 `move_group` keeps the robot state plus **world objects** (boxes, the detected cube) and **attached objects** (something in the gripper, which moves with the arm). Collision checking = self-collision matrix (Lesson 2) + these objects. Add them in RViz (Scene Objects) or with `/apply_planning_scene`. What is not in the scene is invisible to the planner.
 
+RViz colours the links in collision red:
+
+| ![Self-collision in RViz](images/self-collision.png) | ![Collision with an object in RViz](images/object_collision.png) |
+|:---:|:---:|
+| **Self-collision** | **Collision with an object** |
+
 ## 2. Goals
 | Goal | You give | MoveIt must |
 |---|---|---|
@@ -29,6 +35,14 @@ All TESTED on fake hardware. Clicking in RViz is UNVERIFIED.
 | goes around obstacles | yes | no | no |
 
 With a box on the straight path (TESTED): PTP fails (error 99999), OMPL goes around in 8-10 of 10 tries, on paths 1.8-9.3 rad long against 1.36 rad without the box.
+
+Pilz PTP and LIN seen from above (preview 5x) ([video](videos/ptp_vs_lin.mp4)):
+
+[![Pilz PTP and LIN tool paths seen from above](images/gifs/ptp_vs_lin.gif)](videos/ptp_vs_lin.mp4)
+
+Start and goal on either side of a post, Gazebo and RViz (preview 3x) ([video](videos/start_and_goal_around_obstacle.mp4)):
+
+[![Planning around a post in Gazebo and RViz](images/gifs/start_and_goal_around_obstacle.gif)](videos/start_and_goal_around_obstacle.mp4)
 
 **Never trust SUCCESS without validation:** the default Pilz setup reported success for a path with 11 of 33 waypoints inside the box. Adding the `ValidateSolution` response adapter fixed it.
 
